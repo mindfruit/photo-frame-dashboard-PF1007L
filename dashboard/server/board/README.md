@@ -64,7 +64,7 @@ are sent as `board-config`.
 ## Frame
 
 Rows of inline-block cells (no CSS grid, no custom properties). Flip is a per-screen on/off setting: when it is on,
-changed cells flip with CSS `rotateX` half-flaps, at most *Flips at once* (default 8) at a time. If the browser
+changed cells flip with CSS half-flaps (`rotateX` or flat `scaleY`). *Reveal speed* (Relaxed / Normal / Fast, default Normal) sets flip duration (and, for Ripple, the concurrent cap and stagger) so a full 132-cell Ripple takes about 4 s / 2 s / 1.2 s. *Reveal pattern* (Ripple / Rows / One row at a time, default Ripple): Ripple is one left-to-right wave; Rows sweeps every row together; One row at a time finishes each row before the next (same ~flip_ms/5 offset; ~5.4 s / 5.4 s wait — see revealTime). *Tiles flipping at once* (blank, or 2–16) is a per-screen cap on concurrent flips for every pattern; blank keeps the pattern’s usual behaviour. Card *dwell* starts when the frame reports the last tile finished (`POST /api/board/revealed`), not when the card is chosen. If the browser
 can’t do 3D transforms (feature check, `-webkit-` included) the cells change instantly and the frame reports
 `flip3d=0`, which the admin shows. If the server can’t be reached, the last grid stays up with a small dot.
 

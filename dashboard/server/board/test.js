@@ -407,6 +407,174 @@ await t('flap shade: -2..2, moves both halves equally, validated; the payload pa
   assert.deepEqual([g.palettes[g.palette].bg, g.palettes.night.bg, g.palettes['night-red'].bg2], [CS.shade(CS.PALETTES[g.palette], -2).bg, CS.shade(CS.PALETTES.night, -2).bg, CS.shade(CS.PALETTES['night-red'], -2).bg2]);
   assert.equal((await put({ screens: { kitchen: { shade: 0 } } })).status, 200);
 });
+console.log('reveal speed');
+await t('reveal presets map to ~4s / ~2s / ~1.2s for a 132-cell board', () => {
+  const near = (got, want, tol, label) => assert.ok(Math.abs(got - want) <= tol, label + ': ' + got + ' not near ' + want);
+  near(B.revealTime('relaxed'), 4000, 200, 'relaxed');
+  near(B.revealTime('normal'), 2000, 150, 'normal');
+  near(B.revealTime('fast'), 1200, 100, 'fast');
+  assert.deepEqual(B.REVEAL_NAMES, ['relaxed', 'normal', 'fast']);
+  assert.equal(B.SCREEN_DEFAULTS.reveal_speed, 'normal');
+  assert.equal(B.SCREEN_DEFAULTS.flip_cap, B.REVEAL.normal.cap);
+});
+await t('reveal_speed: validated, sets flip_cap/stagger/ms on the payload; bad values 400', async () => {
+  fresh(); cfg(base);
+  const put = (b) => fetch(U + '/api/board/config', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-PIN': '2468' }, body: JSON.stringify(b) }).then(async (r) => ({ status: r.status, body: await r.json() }));
+  for (const bad of ['turbo', '', 2, null]) {
+    const r = await put({ screens: { kitchen: { reveal_speed: bad } } });
+    assert.equal(r.status, 400, 'reveal_speed ' + bad); assert.match(r.body.error, /Reveal speed/);
+  }
+  assert.equal((await put({ screens: { kitchen: { reveal_speed: 'fast' } } })).status, 200);
+  B._t.reset();
+  const g = await fetch(U + '/api/board?screen=kitchen').then((x) => x.json());
+  assert.deepEqual([g.reveal_speed, g.flip_cap, g.flip_stagger, g.flip_ms], ['fast', B.REVEAL.fast.cap, B.REVEAL.fast.stagger, B.REVEAL.fast.duration]);
+  assert.equal(g.reveal_clamped, false);
+  assert.equal((await put({ screens: { kitchen: { reveal_speed: 'relaxed' } } })).status, 200);
+  B._t.reset();
+  const rlx = await fetch(U + '/api/board?screen=kitchen').then((x) => x.json());
+  assert.deepEqual([rlx.reveal_speed, rlx.flip_cap, rlx.flip_stagger, rlx.flip_ms], ['relaxed', B.REVEAL.relaxed.cap, B.REVEAL.relaxed.stagger, B.REVEAL.relaxed.duration]);
+});
+await t('POST /api/board/fps needs no PIN; Fast under 30 fps clamps that screen\'s cap', async () => {
+  fresh(); cfg(base);
+  const put = (b) => fetch(U + '/api/board/config', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-PIN': '2468' }, body: JSON.stringify(b) });
+  assert.equal((await put({ screens: { kitchen: { reveal_speed: 'fast' } } })).status, 200);
+  B._t.reset();
+  const post = (b) => fetch(U + '/api/board/fps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(async (r) => ({ status: r.status, body: await r.json() }));
+  assert.equal((await post({})).status, 400);
+  let r = await post({ screen: 'kitchen', speed: 'fast', fps: 45, avg_ms: 22, p5_ms: 30, min_ms: 40, cells: 132, cap: 24 });
+  assert.equal(r.status, 200); assert.equal(r.body.clamped, false);
+  assert.equal(B._t.fps('kitchen').fps, 45);
+  r = await post({ screen: 'kitchen', speed: 'fast', fps: 22, avg_ms: 45, p5_ms: 60, min_ms: 80, cells: 132, cap: 24 });
+  assert.equal(r.status, 200); assert.equal(r.body.clamped, true);
+  assert.ok(r.body.note && /under 30 fps/i.test(r.body.note));
+  B._t.reset();
+  const g = await fetch(U + '/api/board?screen=kitchen').then((x) => x.json());
+  assert.equal(g.reveal_speed, 'fast');
+  assert.ok(g.flip_cap < B.REVEAL.fast.cap, 'cap lowered');
+  assert.equal(g.reveal_clamped, true);
+  // re-picking Fast clears the clamp
+  assert.equal((await put({ screens: { kitchen: { reveal_speed: 'fast' } } })).status, 200);
+  B._t.reset();
+  const cleared = await fetch(U + '/api/board?screen=kitchen').then((x) => x.json());
+  assert.deepEqual([cleared.flip_cap, cleared.reveal_clamped], [B.REVEAL.fast.cap, false]);
+});
+await t('flip_style: defaults to 3d, validated, on the payload', async () => {
+  fresh(); cfg(base);
+  const put = (b) => fetch(U + '/api/board/config', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-PIN': '2468' }, body: JSON.stringify(b) }).then(async (r) => ({ status: r.status, body: await r.json() }));
+  assert.equal(B.SCREEN_DEFAULTS.flip_style, '3d');
+  assert.deepEqual(B.FLIP_STYLES, ['3d', 'flat']);
+  assert.equal(B.compose('kitchen', NOW, false).flip_style, '3d');
+  for (const bad of ['2d', '', 'rotate', 1]) {
+    const r = await put({ screens: { kitchen: { flip_style: bad } } });
+    assert.equal(r.status, 400, 'flip_style ' + bad); assert.match(r.body.error, /Flip style/);
+  }
+  assert.equal((await put({ screens: { kitchen: { flip_style: 'flat' } } })).status, 200);
+  B._t.reset();
+  assert.equal((await fetch(U + '/api/board?screen=kitchen').then((x) => x.json())).flip_style, 'flat');
+  assert.equal((await put({ screens: { kitchen: { flip_style: '3d' } } })).status, 200);
+});
+await t('reveal_pattern: defaults to ripple; rows offset is flip_ms/5; full-board times', async () => {
+  fresh(); cfg(base);
+  const put = (b) => fetch(U + '/api/board/config', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-PIN': '2468' }, body: JSON.stringify(b) }).then(async (r) => ({ status: r.status, body: await r.json() }));
+  assert.equal(B.SCREEN_DEFAULTS.reveal_pattern, 'ripple');
+  assert.deepEqual(B.REVEAL_PATTERNS, ['ripple', 'rows', 'row_by_row']);
+  assert.equal(B.compose('kitchen', NOW, false).reveal_pattern, 'ripple');
+  for (const speed of B.REVEAL_NAMES) {
+    const want = Math.max(1, Math.round(B.REVEAL[speed].duration / 5));
+    assert.equal(B.rowOffset(speed), want, 'rowOffset ' + speed);
+  }
+  // 22-col board: (cols-1)*offset + duration
+  assert.equal(B.revealTime('relaxed', 132, null, 'rows', 22), 21 * B.rowOffset('relaxed') + B.REVEAL.relaxed.duration);
+  assert.equal(B.revealTime('normal', 132, null, 'rows', 22), 21 * B.rowOffset('normal') + B.REVEAL.normal.duration);
+  assert.equal(B.revealTime('fast', 132, null, 'rows', 22), 21 * B.rowOffset('fast') + B.REVEAL.fast.duration);
+  // row_by_row, all 22×6 changed: (132-1)*offset + duration
+  assert.equal(B.revealTime('relaxed', 132, null, 'row_by_row', 22, 6), 131 * B.rowOffset('relaxed') + B.REVEAL.relaxed.duration);
+  assert.equal(B.revealTime('normal', 132, null, 'row_by_row', 22, 6), 131 * B.rowOffset('normal') + B.REVEAL.normal.duration);
+  assert.equal(B.revealTime('fast', 132, null, 'row_by_row', 22, 6), 131 * B.rowOffset('fast') + B.REVEAL.fast.duration);
+  // overlap ≈ duration/offset = 5 tiles mid-flip per row
+  for (const speed of B.REVEAL_NAMES) {
+    const o = B.rowOffset(speed), d = B.REVEAL[speed].duration;
+    assert.ok(d / o >= 4 && d / o <= 6, speed + ' overlap ' + (d / o));
+  }
+  for (const bad of ['wave', '', 'row', 1]) {
+    const r = await put({ screens: { kitchen: { reveal_pattern: bad } } });
+    assert.equal(r.status, 400, 'reveal_pattern ' + bad); assert.match(r.body.error, /Reveal pattern/);
+  }
+  assert.equal((await put({ screens: { kitchen: { reveal_pattern: 'rows' } } })).status, 200);
+  B._t.reset();
+  const g = await fetch(U + '/api/board?screen=kitchen').then((x) => x.json());
+  assert.equal(g.reveal_pattern, 'rows');
+  assert.equal(g.flip_row_offset, B.rowOffset(g.reveal_speed));
+  assert.equal((await put({ screens: { kitchen: { reveal_pattern: 'row_by_row' } } })).status, 200);
+  B._t.reset();
+  assert.equal((await fetch(U + '/api/board?screen=kitchen').then((x) => x.json())).reveal_pattern, 'row_by_row');
+  assert.equal((await put({ screens: { kitchen: { reveal_pattern: 'ripple' } } })).status, 200);
+});
+await t('flip_at_once: blank default; 2–16 saved; out of range becomes blank; pool times', async () => {
+  fresh(); cfg(base);
+  const put = (b) => fetch(U + '/api/board/config', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-PIN': '2468' }, body: JSON.stringify(b) }).then(async (r) => ({ status: r.status, body: await r.json() }));
+  assert.equal(B.SCREEN_DEFAULTS.flip_at_once, null);
+  const d = B.compose('kitchen', NOW, false);
+  assert.equal(d.flip_at_once, null);
+  // 2–16 saved and on the payload
+  for (const n of [2, 3, 4, 16]) {
+    assert.equal((await put({ screens: { kitchen: { flip_at_once: n } } })).status, 200);
+    B._t.reset();
+    assert.equal((await fetch(U + '/api/board?screen=kitchen').then((x) => x.json())).flip_at_once, n, 'saved ' + n);
+  }
+  // blank / out of range → default (null), not a 400
+  for (const bad of ['', null, 1, 17, 0, 2.5, 'lots', -3]) {
+    assert.equal((await put({ screens: { kitchen: { flip_at_once: 4 } } })).status, 200);
+    const r = await put({ screens: { kitchen: { flip_at_once: bad } } });
+    assert.equal(r.status, 200, 'status ' + bad);
+    B._t.reset();
+    assert.equal((await fetch(U + '/api/board?screen=kitchen').then((x) => x.json())).flip_at_once, null, 'blanked ' + bad);
+  }
+  // pool maths: (cells-1)*max(stagger, duration/cap) + duration
+  const dur = B.REVEAL.normal.duration, st = B.REVEAL.normal.stagger, off = B.rowOffset('normal');
+  assert.equal(B.poolRevealTime(132, dur, st, 16), B.revealTime('normal', 132, 16, 'ripple', 22, 6));
+  assert.equal(B.poolRevealTime(132, dur, off, 3), (132 - 1) * Math.max(off, dur / 3) + dur);
+  assert.equal(B.poolRevealTime(132, dur, off, 4), (132 - 1) * Math.max(off, dur / 4) + dur);
+  // cap 3, stagger 40, duration 200: seff = max(40, 200/3) = 200/3; first of next starts when a slot frees
+  assert.ok(B.poolRevealTime(6, 200, 40, 3) > 200 + 40);
+});
+await t('dwell starts when the frame marks the reveal complete, not when the card is chosen', async () => {
+  fresh(); cfg(base);
+  const cards = [card('live', 'a', { dwell: 10 }), card('live', 'b', { dwell: 10 })];
+  const st = SEL.newState();
+  assert.equal(SEL.select(cards, st, NOW, { rng: () => 0 }).card.key, 'a');
+  assert.equal(st.awaitingReveal, 'a');
+  // Without a reveal signal, dwell still uses since-at-pick (fallback) so offline frames rotate.
+  assert.equal(SEL.select(cards, st, NOW + 5 * S, { rng: () => 0 }).card.key, 'a', 'still in dwell');
+  assert.equal(SEL.select(cards, st, NOW + 11 * S, { rng: () => 0 }).card.key, 'b', 'fallback dwell elapsed');
+  // New card: markRevealed moves since forward so the full dwell runs after flips finish.
+  assert.equal(st.awaitingReveal, 'b');
+  const mid = NOW + 12 * S;
+  assert.deepEqual(SEL.markRevealed(st, 'b', mid), { ok: true });
+  assert.equal(st.awaitingReveal, null);
+  assert.equal(st.since, mid);
+  assert.equal(SEL.select(cards, st, mid + 5 * S, { rng: () => 0 }).card.key, 'b', 'dwell from reveal end');
+  assert.notEqual(SEL.select(cards, st, mid + 11 * S, { rng: () => 0 }).card.key, 'b', 'then rotates');
+  // Stale reveal for a preempted card is ignored.
+  const st2 = SEL.newState();
+  SEL.select([card('live', 'x')], st2, NOW, { rng: () => 0 });
+  SEL.select([card('live', 'x'), card('alert', 'boom')], st2, NOW + S, { rng: () => 0 });
+  assert.equal(st2.cur, 'boom');
+  assert.deepEqual(SEL.markRevealed(st2, 'x', NOW + 2 * S), { ok: false, reason: 'stale' });
+  assert.equal(st2.cur, 'boom');
+  // HTTP: POST /api/board/revealed
+  fresh(); cfg(Object.assign({}, base, { sources: Object.assign({}, base.sources, { static: { enabled: true, opts: { items: [{ text: 'ONE' }, { text: 'TWO' }] } } }) }));
+  await B.tick(NOW);
+  const key = B.compose('kitchen', NOW, false).card.key;
+  const stK = B._t.states.get('kitchen');
+  assert.equal(stK.awaitingReveal, key);
+  const since0 = stK.since;
+  const r = await fetch(U + '/api/board/revealed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ screen: 'kitchen', key }) }).then(async (x) => ({ status: x.status, body: await x.json() }));
+  assert.equal(r.status, 200); assert.equal(r.body.ok, true);
+  assert.ok(stK.since >= since0); assert.equal(stK.awaitingReveal, null);
+  const bad = await fetch(U + '/api/board/revealed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ screen: 'kitchen', key: 'nope' }) }).then(async (x) => ({ status: x.status, body: await x.json() }));
+  assert.equal(bad.status, 200); assert.equal(bad.body.ok, false); assert.equal(bad.body.reason, 'stale');
+});
 console.log('gesture hint (js/views/board-hint.js)');
 const HINT = await import('../../js/views/board-hint.js');
 const memStore = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), m }; };

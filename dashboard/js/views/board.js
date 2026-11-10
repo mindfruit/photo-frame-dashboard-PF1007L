@@ -1,8 +1,9 @@
 // Board: a Vestaboard-style split-flap grid. The server picks the card and lays out the grid (server/board/);
 // this view only draws cells { code, fg? } and flips the ones that changed. Plain ES5-style JS for old WebViews:
 // no CSS grid or custom properties (rows of inline-block cells, sizes in a generated <style>).
-// Flip = CSS rotateX on two half-flaps, at most flip_cap cells at once (the rest queue), only when the
-// screen's Flip setting is on and the browser can do 3D transforms; otherwise cells change instantly.
+// Flip = CSS half-flap animation (3d rotateX or flat scaleY), scheduled with setTimeout (timer).
+// Ripple uses the speed cap; Rows / One row at a time use a per-column offset. Optional flip_at_once (2–16)
+// caps every pattern. 3d needs perspective/rotateX; flat does not. Flip off or unsupported 3d → instant changes.
 import { hintShouldShow, hintDone } from './board-hint.js';
 
 (function () {
@@ -42,13 +43,34 @@ import { hintShouldShow, hintDone } from './board-hint.js';
     for (var t in pal.tile) r += pre + ' .t-' + t + '{background:' + pal.tile[t] + '}';
     return r;
   }
+  // Bake the old html.board-night .bd { opacity:.8 } into night palette colours (×0.8 toward black) so
+  // animating flaps are not under an opacity ancestor (WebView 106 otherwise repaints the whole grid every frame).
+  function dimHex(hex, keep) {
+    if (!hex || hex.charAt(0) !== '#' || (hex.length !== 7 && hex.length !== 4)) return hex;
+    var h = hex.length === 4 ? '#' + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2) + hex.charAt(3) + hex.charAt(3) : hex;
+    var n = parseInt(h.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    r = Math.round(r * keep); g = Math.round(g * keep); b = Math.round(b * keep);
+    return '#' + ('000000' + ((r << 16) | (g << 8) | b).toString(16)).slice(-6);
+  }
+  function dimPal(pal, keep) {
+    if (!pal) return pal;
+    var o = { bg: dimHex(pal.bg, keep), bg2: dimHex(pal.bg2 || pal.bg, keep), hinge: dimHex(pal.hinge || '#000', keep), text: dimHex(pal.text, keep), fg: {}, tile: {} };
+    for (var f in pal.fg) o.fg[f] = dimHex(pal.fg[f], keep);
+    for (var t in pal.tile) o.tile[t] = dimHex(pal.tile[t], keep);
+    return o;
+  }
   function paintStyle() {
     var p = V.p, css = '';
     if (!p || !p.palettes) return;
     css += palRules('.bd', p.palettes[p.palette]);
-    // night: the night dashboard, or quiet hours on a "night screen" Flipboard (html.board-night), same muted colours
-    if (p.palettes.night) css += palRules('.stage[data-mode="nightdash"] .bd', p.palettes.night) + palRules('html.board-night .bd', p.palettes.night);
-    if (p.palettes['night-red']) css += palRules('html[data-night="red"] .stage[data-mode="nightdash"] .bd', p.palettes['night-red']) + palRules('html.board-night[data-night="red"] .bd', p.palettes['night-red']);
+    if (p.palettes.night) {
+      var n = dimPal(p.palettes.night, 0.8);
+      css += palRules('.stage[data-mode="nightdash"] .bd', n) + palRules('html.board-night .bd', n);
+    }
+    if (p.palettes['night-red']) {
+      var nr = dimPal(p.palettes['night-red'], 0.8);
+      css += palRules('html[data-night="red"] .stage[data-mode="nightdash"] .bd', nr) + palRules('html.board-night[data-night="red"] .bd', nr);
+    }
     css += V.size;
     if (css !== V.css) { V.css = css; styleEl().textContent = css; }
   }
@@ -86,9 +108,14 @@ import { hintShouldShow, hintDone } from './board-hint.js';
   function setHalf(h, s) {
     var p = s.split(':'), code = +p[0], fg = p[1];
     h.className = h.className.replace(/ (t|f)-\w+/g, '') + (code >= 63 ? ' t-' + code : fg ? ' f-' + fg : '');
-    h.firstChild.textContent = code >= 63 ? '' : (GLYPH[code] || '');
+    if (h.firstChild) h.firstChild.textContent = code >= 63 ? '' : (GLYPH[code] || '');
   }
-  function setCell(i, s) { var c = V.cells[i]; setHalf(c.firstChild, s); setHalf(c.lastChild, s); V.shown[i] = s; }
+  function setCell(i, s) {
+    var c = V.cells[i];
+    setHalf(c.children[0], s);
+    setHalf(c.children[1], s);
+    V.shown[i] = s;
+  }
 
   // ------------------------------------------------------------ full screen: no rail, no toasts, all black
   // On while the Board tab is showing and the screen's "Full screen" is on. A long-press shows the rail for 8 s.
@@ -105,42 +132,245 @@ import { hintShouldShow, hintDone } from './board-hint.js';
   function setNight(on) { root.classList[on ? 'add' : 'remove']('board-night'); }
   function wantFull() { return !!(V.el && App.current === 'board' && V.p && V.p.enabled && V.p.full !== false); }
   function peek() {
-    if (!V.full) return;
     root.classList.add('board-peek');
     clearTimeout(peekT);
     peekT = setTimeout(function () { peekT = null; root.classList.remove('board-peek'); }, 8000);
   }
 
-  function animOn() { return V.p && V.p.flip && CAN3D && App.current === 'board' && (App.mode === 'day' || App.mode === 'nightdash'); }
-  function flip(i) {
-    var c = V.cells[i], from = V.shown[i], to = V.want[i];
+  function flipKind() { return (V.p && V.p.flip_style === 'flat') ? 'flat' : '3d'; }
+  function animOn() {
+    return V.p && V.p.flip && App.current === 'board' && (App.mode === 'day' || App.mode === 'nightdash')
+      && (flipKind() === 'flat' || CAN3D);
+  }
+  function flipMs() { return Math.max(80, Math.min(600, +(V.p && V.p.flip_ms) || 200)); }
+  function flipStagger() { return Math.max(4, Math.min(80, +(V.p && V.p.flip_stagger) || 14)); }
+  function flipCap() { return Math.max(1, Math.min(64, +(V.p && V.p.flip_cap) || 16)); }
+  function revealPattern() {
+    var p = V.p && V.p.reveal_pattern;
+    return (p === 'rows' || p === 'row_by_row') ? p : 'ripple';
+  }
+  function rowOffset() {
+    var o = +(V.p && V.p.flip_row_offset);
+    if (o >= 1 && o <= 200) return Math.round(o);
+    return Math.max(1, Math.round(flipMs() / 5));
+  }
+  // Optional per-screen cap (2–16). Blank / 0 = today's behaviour (ripple uses speed cap; rows patterns uncapped).
+  function tileCap() {
+    var n = +(V.p && V.p.flip_at_once);
+    if (n >= 2 && n <= 16) return Math.round(n);
+    return 0;
+  }
+  function flipStyle() {
+    var ms = flipMs(), half = (ms / 2) / 1000, h = String(half), kind = flipKind();
+    var top = kind === 'flat' ? 'bdFlatTop' : 'bdTop', bot = kind === 'flat' ? 'bdFlatBot' : 'bdBot';
+    var top2 = kind === 'flat' ? 'bdFlatTop2' : 'bdTop2', bot2 = kind === 'flat' ? 'bdFlatBot2' : 'bdBot2';
+    var css = '.bd .ft.run{-webkit-animation:' + top + ' ' + h + 's ease-in both;animation:' + top + ' ' + h + 's ease-in both}' +
+      '.bd .fb.run{-webkit-animation:' + bot + ' ' + h + 's ease-out ' + h + 's both;animation:' + bot + ' ' + h + 's ease-out ' + h + 's both}' +
+      '.bd .ft.run.alt{-webkit-animation-name:' + top2 + ';animation-name:' + top2 + '}' +
+      '.bd .fb.run.alt{-webkit-animation-name:' + bot2 + ';animation-name:' + bot2 + '}';
+    if (css === V.flipCss) return;
+    V.flipCss = css;
+    var s = document.getElementById('board-flip-style');
+    if (!s) { s = document.createElement('style'); s.id = 'board-flip-style'; document.head.appendChild(s); }
+    s.textContent = css;
+  }
+
+  var FPS = { on: false, last: 0, frames: null, cells: 0, speed: '', cap: 0, raf: 0, t0: 0 };
+  var revealKey = null;
+  function postRevealed(key) {
+    if (!key || !D.deviceId) return;
+    fetch('/api/board/revealed', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ screen: D.deviceId, key: key })
+    }).catch(function () {});
+  }
+  function fpsPost(speed, frames, cells, cap, dur) {
+    if (!frames || frames.length < 2) return;
+    var f = frames.slice().sort(function (a, b) { return a - b; });
+    var sum = 0; for (var i = 0; i < f.length; i++) sum += f[i];
+    var avg = sum / f.length, p5 = f[Math.min(f.length - 1, Math.floor(f.length * 0.95))];
+    var min = f[f.length - 1], fps = avg > 0 ? 1000 / avg : 0;
+    fetch('/api/board/fps', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        screen: D.deviceId, speed: speed, style: flipKind(), pattern: revealPattern(),
+        fps: Math.round(fps * 10) / 10, avg_ms: Math.round(avg * 10) / 10,
+        p5_ms: Math.round(p5 * 10) / 10, min_ms: Math.round(min * 10) / 10,
+        cells: cells == null ? null : cells, cap: cap == null ? null : cap,
+        duration_ms: dur > 0 ? Math.round(dur) : null, ui: UI
+      })
+    }).catch(function () {});
+  }
+  function revealBusy() { return V.running > 0 || V.queue.length > 0 || Vpending > 0; }
+  function fpsTick(t) {
+    FPS.raf = 0;
+    if (!FPS.on) return;
+    if (FPS.last) FPS.frames.push(t - FPS.last);
+    FPS.last = t;
+    if (revealBusy()) FPS.raf = requestAnimationFrame(fpsTick);
+    else fpsDone();
+  }
+  function fpsStart(n, cap) {
+    if (FPS.on || !n) return;
+    FPS.on = true; FPS.last = 0; FPS.frames = []; FPS.cells = n;
+    FPS.speed = (V.p && V.p.reveal_speed) || 'normal';
+    FPS.cap = cap != null ? cap : (tileCap() || flipCap());
+    FPS.t0 = Date.now();
+    FPS.raf = requestAnimationFrame(fpsTick);
+  }
+  function fpsDone() {
+    if (!FPS.on) return;
+    var speed = FPS.speed, frames = FPS.frames, cells = FPS.cells, cap = FPS.cap, key = revealKey;
+    var dur = FPS.t0 ? (Date.now() - FPS.t0) : 0;
+    FPS.on = false;
+    if (FPS.raf) { try { cancelAnimationFrame(FPS.raf); } catch (e) {} FPS.raf = 0; }
+    fpsPost(speed, frames, cells, cap, dur);
+    if (key && V.p && V.p.card && V.p.card.key === key) postRevealed(key);
+    if (V.p && V.p.perf) setTimeout(function () { runPerf(V.p); }, 150);
+  }
+
+  var PROBE = { on: false, raf: 0 };
+  function runPerf(p) {
+    if (!p || !p.perf || PROBE.on) return;
+    var kind = p.perf;
+    if (kind !== 'idle' && kind !== 'blank') return;
+    var tries = 0;
+    (function wait() {
+      if (kind === 'idle' && (revealBusy() || FPS.on)) {
+        if (++tries < 300) return setTimeout(wait, 50);
+      }
+      if (PROBE.on) return;
+      PROBE.on = true;
+      if (kind === 'blank' && V.bd) V.bd.style.visibility = 'hidden';
+      var frames = [], last = 0, left = 90;
+      function tick(t) {
+        PROBE.raf = 0;
+        if (last) frames.push(t - last);
+        last = t;
+        if (left-- > 0) { PROBE.raf = requestAnimationFrame(tick); return; }
+        PROBE.on = false;
+        if (V.bd && V.bd.style) V.bd.style.visibility = '';
+        fpsPost(kind, frames, 0, 0, 0);
+      }
+      PROBE.raf = requestAnimationFrame(tick);
+    })();
+  }
+
+  // Timer scheduler: create/destroy flap halves; optional pool cap for every pattern.
+  var Vpending = 0, waveAt = 0, pumpT = null;
+  V.running = 0;
+
+  function timerFlip(i) {
+    var c = V.cells[i], from = V.shown[i], to = V.want[i], ms = flipMs(), flat = flipKind() === 'flat';
     V.busy[i] = true; V.running++;
-    setHalf(c.firstChild, to); // top shows the new face behind the falling flap; bottom keeps the old one until the flap lands
+    setHalf(c.children[0], to); // top shows new face from the start
     var ft = document.createElement('b'), fb = document.createElement('b');
-    ft.className = 'bh bt fl ft'; ft.innerHTML = '<b class="g"></b>'; setHalf(ft, from);
-    fb.className = 'bh bb fl fb'; fb.innerHTML = '<b class="g"></b>'; setHalf(fb, to);
+    ft.className = 'bh bt fl ft run'; ft.innerHTML = '<b class="g"></b>'; setHalf(ft, from);
+    fb.className = 'bh bb fl fb run'; fb.innerHTML = '<b class="g"></b>'; setHalf(fb, to);
+    if (!flat) {
+      ft.style.willChange = 'transform'; fb.style.willChange = 'transform';
+      ft.style.webkitTransform = 'translateZ(0)'; ft.style.transform = 'translateZ(0)';
+      fb.style.webkitTransform = 'translateZ(0)'; fb.style.transform = 'translateZ(0)';
+    }
     c.appendChild(ft); c.appendChild(fb);
+    var half = ms / 2;
     setTimeout(function () {
-      setHalf(c.children[1], to); // the static bottom half
+      if (c.children[1]) setHalf(c.children[1], to); // midpoint: static bottom becomes the new face
+    }, half);
+    setTimeout(function () {
       if (ft.parentNode) c.removeChild(ft);
       if (fb.parentNode) c.removeChild(fb);
       V.shown[i] = to; V.busy[i] = false; V.running--;
       if (V.want[i] !== V.shown[i]) V.queue.push(i);
-      pump();
-    }, 300);
+      timerPump();
+    }, ms + 20);
   }
-  var pumpT = null;
-  function pump() {
+  function timerFinish() {
+    if (!V.running && !V.queue.length && !Vpending) fpsDone();
+    else if (V.queue.length) timerPump();
+  }
+  function timerSchedule(i, delay) {
+    Vpending++;
+    setTimeout(function () {
+      Vpending--;
+      if (!animOn()) { if (!V.busy[i]) setCell(i, V.want[i]); timerFinish(); return; }
+      if (!V.busy[i] && V.want[i] !== V.shown[i]) timerFlip(i);
+      else timerFinish();
+    }, delay);
+  }
+  function timerPumpRows() {
+    if (!V.cols) { V.queue.length = 0; timerFinish(); return; }
+    var off = rowOffset(), now = Date.now();
+    if (!waveAt) waveAt = now;
+    while (V.queue.length) {
+      var i = V.queue.shift();
+      if (V.busy[i] || V.want[i] === V.shown[i]) continue;
+      timerSchedule(i, Math.max(0, waveAt + (i % V.cols) * off - now));
+    }
+    timerFinish();
+  }
+  function timerPumpRowByRow() {
+    if (!V.cols) { V.queue.length = 0; timerFinish(); return; }
+    var off = rowOffset(), now = Date.now(), cols = V.cols;
+    if (!waveAt) waveAt = now;
+    var byRow = {}, order = [];
+    while (V.queue.length) {
+      var i = V.queue.shift();
+      if (V.busy[i] || V.want[i] === V.shown[i]) continue;
+      var r = Math.floor(i / cols);
+      if (!byRow[r]) { byRow[r] = []; order.push(r); }
+      byRow[r].push(i);
+    }
+    order.sort(function (a, b) { return a - b; });
+    var rowStart = 0;
+    for (var oi = 0; oi < order.length; oi++) {
+      var cells = byRow[order[oi]], maxCol = -1;
+      for (var ci = 0; ci < cells.length; ci++) {
+        var idx = cells[ci], col = idx % cols;
+        if (col > maxCol) maxCol = col;
+        timerSchedule(idx, Math.max(0, waveAt + rowStart + col * off - now));
+      }
+      if (maxCol >= 0) rowStart += (maxCol + 1) * off;
+    }
+    timerFinish();
+  }
+  // Pool of N slots, stagger between starts; next tile starts when a running one finishes.
+  function timerPumpPool(cap, stag) {
     if (pumpT) return;
     (function next() {
       pumpT = null;
-      if (!animOn()) { while (V.queue.length) { var j = V.queue.shift(); if (!V.busy[j]) setCell(j, V.want[j]); } return; }
-      if (V.running < (V.p.flip_cap || 8) && V.queue.length) {
+      if (!animOn()) { while (V.queue.length) { var j = V.queue.shift(); if (!V.busy[j]) setCell(j, V.want[j]); } fpsDone(); return; }
+      if (V.running < cap && V.queue.length) {
         var i = V.queue.shift();
-        if (!V.busy[i] && V.want[i] !== V.shown[i]) flip(i);
-        pumpT = setTimeout(next, 30); // small stagger: a left-to-right ripple
-      }
+        if (!V.busy[i] && V.want[i] !== V.shown[i]) timerFlip(i);
+        pumpT = setTimeout(next, stag);
+      } else if (!V.running && !V.queue.length) fpsDone();
     })();
+  }
+  function timerPump() {
+    var pat = revealPattern(), custom = tileCap();
+    if (!custom && pat === 'rows') { timerPumpRows(); return; }
+    if (!custom && pat === 'row_by_row') { timerPumpRowByRow(); return; }
+    var cap = custom || flipCap();
+    var stag = (custom && pat !== 'ripple') ? rowOffset() : flipStagger();
+    timerPumpPool(cap, stag);
+  }
+
+  function orderIndices(indices) {
+    var pat = revealPattern(), cols = V.cols || 22, list = indices.slice();
+    if (pat === 'rows') list.sort(function (a, b) { return (a % cols) - (b % cols) || a - b; });
+    else list.sort(function (a, b) { return a - b; });
+    return list;
+  }
+  function startReveal(indices) {
+    if (!indices || !indices.length) return;
+    var list = orderIndices(indices), i;
+    for (i = 0; i < list.length; i++) if (V.queue.indexOf(list[i]) < 0) V.queue.push(list[i]);
+    var pat = revealPattern();
+    if (pat === 'rows' || pat === 'row_by_row') waveAt = Date.now();
+    var cap = tileCap() || (pat === 'ripple' ? flipCap() : 0);
+    fpsStart(list.length, cap || null);
+    timerPump();
   }
 
   function paint(p) {
@@ -156,16 +386,24 @@ import { hintShouldShow, hintDone } from './board-hint.js';
     hint();
     if (!V.bd) { box.innerHTML = '<div class="bd"></div>'; V.bd = box.firstChild; V.cols = 0; }
     if (p.cols !== V.cols || p.rows !== V.rows) build(p.cols, p.rows);
-    V.bd.className = 'bd font-' + (CAP[p.font] ? p.font : 'solari') + (V.stale ? ' is-stale' : '');
+    V.bd.className = 'bd font-' + (CAP[p.font] ? p.font : 'solari') + ' flip-' + (p.flip_style === 'flat' ? 'flat' : '3d') + (V.stale ? ' is-stale' : '');
     paintStyle();
-    var anim = animOn();
+    flipStyle();
+    var cardKey = p.card && p.card.key;
+    if (V.running || Vpending) { V.queue.length = 0; Vpending = 0; }
+    var anim = animOn(), queued = [];
     for (var r = 0, i = 0; r < p.rows; r++) for (var c = 0; c < p.cols; c++, i++) {
       var s = sig(p.cells[r] && p.cells[r][c]);
       V.want[i] = s;
       if (s === V.shown[i] || V.busy[i]) continue;
-      if (anim) { if (V.queue.indexOf(i) < 0) V.queue.push(i); } else setCell(i, s);
+      if (anim) queued.push(i); else setCell(i, s);
     }
-    if (anim) pump();
+    revealKey = cardKey || null;
+    if (anim && queued.length) startReveal(queued);
+    else if (!queued.length) {
+      if (cardKey) postRevealed(cardKey);
+      runPerf(p);
+    }
   }
 
   // ------------------------------------------------------------ data (the frame only talks to the local server)
@@ -268,7 +506,7 @@ import { hintShouldShow, hintDone } from './board-hint.js';
     // app.js idle: the Flipboard never goes back to Today / the slideshow, and in quiet hours it stays (dimmed) unless
     // the screen's "Flipboard is the night screen" is off (then the night clock takes over as before)
     stay: function () { return !!(V.p && V.p.enabled && !(V.p.quiet && !V.p.night)); },
-    hide: function () { setFull(false); setNight(false); V.hinted = false; while (V.queue.length) { var j = V.queue.shift(); if (!V.busy[j]) setCell(j, V.want[j]); } }
+    hide: function () { setFull(false); setNight(false); V.hinted = false; V.queue.length = 0; Vpending = 0; for (var j = 0; j < V.want.length; j++) if (!V.busy[j] && V.want[j] !== V.shown[j]) setCell(j, V.want[j]); }
   });
   App.board = { can3d: CAN3D, state: V, gesture: G };
 })();

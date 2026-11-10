@@ -1399,12 +1399,22 @@ function boardScreenForm(s) {
       '<label>Grid<select name="grid">' + bOpt([['22x6', '22 × 6 (Vestaboard)'], ['custom', 'Custom']], c.grid) + '</select></label>' +
       '<label class="narrow">Columns<input type="number" name="cols" min="8" max="40" value="' + esc(c.cols) + '"></label><label class="narrow">Rows<input type="number" name="rows" min="2" max="16" value="' + esc(c.rows) + '"></label>' +
       '<label>Colours<select name="palette">' + bOpt([['standard', 'Standard'], ['bright', 'Bright (kids)']], c.palette) + '</select></label>' +
-      '<label class="narrow">Flip<input type="checkbox" name="flip"' + (c.flip ? ' checked' : '') + '></label><label class="narrow">Flips at once<input type="number" name="flip_cap" min="1" max="64" value="' + esc(c.flip_cap) + '"></label>' +
+      '<label class="narrow">Flip<input type="checkbox" name="flip"' + (c.flip ? ' checked' : '') + '></label>' +
+      '<label>Reveal speed<select name="reveal_speed">' + bOpt([['relaxed', 'Relaxed (~4 s)'], ['normal', 'Normal (~2 s)'], ['fast', 'Fast (~1.2 s)']], c.reveal_speed || 'normal') + '</select></label>' +
+      '<label>Reveal pattern<select name="reveal_pattern">' + bOpt([['ripple', 'Ripple (board)'], ['rows', 'Rows'], ['row_by_row', 'One row at a time']], c.reveal_pattern || 'ripple') + '</select></label>' +
+      '<label class="narrow">Tiles flipping at once<input type="number" name="flip_at_once" min="2" max="16" placeholder="Default" value="' + (c.flip_at_once ? esc(String(c.flip_at_once)) : '') + '"></label>' +
+      '<label>Flip style<select name="flip_style">' + bOpt([['3d', '3D (rotate)'], ['flat', 'Flat (2D fold)']], c.flip_style || '3d') + '</select></label>' +
       '<label class="narrow">Full screen (hide menu)<input type="checkbox" name="full"' + (c.full !== false ? ' checked' : '') + '></label>' +
       '<label>Font<select name="font">' + bOpt(Object.keys(BS.fonts || { solari: 'Solari' }).map(function (k) { return [k, BS.fonts[k]]; }), c.font || 'solari') + '</select></label>' +
       '<label>Flap shade<select name="shade">' + bOpt([['-2', 'Darkest'], ['-1', 'Darker'], ['0', 'Normal'], ['1', 'Lighter'], ['2', 'Lightest']], String(c.shade || 0)) + '</select></label>' +
       '<label class="narrow">Gestures<input type="checkbox" name="gestures"' + (c.gestures !== false ? ' checked' : '') + '></label>' +
       '<label class="narrow">Flipboard is the night screen<input type="checkbox" name="night_screen"' + (c.night_screen !== false ? ' checked' : '') + '></label>' +
+      '<small class="full hint">Reveal speed: how quickly a full board change finishes. Normal is the default. Only tiles that changed flip.</small>' +
+      '<small class="full hint">Reveal pattern: Ripple is one left-to-right wave across the board. Rows runs every row’s sweep at once. One row at a time finishes each row before the next (same per-tile offset; empty rows are skipped).</small>' +
+      '<small class="full hint">Tiles flipping at once: blank keeps today’s behaviour (Ripple uses the speed’s cap; Rows and One row at a time are uncapped). A number from 2 to 16 caps every pattern to that many tiles at once, in the pattern’s order.</small>' +
+      '<small class="full hint">Flip style: 3D is the classic rotate with perspective. Flat is a 2D scale fold (often cheaper on older WebViews).</small>' +
+      (s.reveal_clamped && s.reveal_clamped.note ? '<small class="full err">' + esc(s.reveal_clamped.note) + '</small>' : '') +
+      (s.fps ? '<small class="full hint">Last reveal: ' + esc(String(Math.round(s.fps.fps))) + ' fps (' + esc(s.fps.speed) + ', cap ' + esc(String(s.fps.cap || c.flip_cap)) + ').</small>' : '') +
       '<small class="full hint">Night screen: in quiet hours the Flipboard stays up, dimmed, with urgent alerts or the time and weather. Off: quiet hours switch to the night clock as before.</small>' +
       '<small class="full hint">Gestures: tap for the next card (a tap on an alert dismisses it on this screen); hold for the menu. Off: only hold for the menu.</small>' +
       (s.profile ? '' : '<small class="full ' + (c.flip && s.flip3d === 0 ? 'err' : 'hint') + '">' + esc(flipNote(s)) + '</small>')) +
@@ -1448,7 +1458,7 @@ document.addEventListener('submit', function (e) {
     return boardSave(api('POST', 'board/message', body), f, 'Posted').then(function (r) { if (r) { el.text.value = ''; el.sticky.checked = el.urgent.checked = false; } });
   }
   if (kind === 'screen') {
-    var sc = { enabled: chk('enabled'), tab_after: val('tab_after'), grid: val('grid'), cols: val('cols'), rows: val('rows'), palette: val('palette'), flip: chk('flip'), flip_cap: val('flip_cap'), full: chk('full'), font: val('font'), shade: +val('shade'), gestures: chk('gestures'), night_screen: chk('night_screen'), types: {}, weights: {}, sources: {} };
+    var sc = { enabled: chk('enabled'), tab_after: val('tab_after'), grid: val('grid'), cols: val('cols'), rows: val('rows'), palette: val('palette'), flip: chk('flip'), reveal_speed: val('reveal_speed'), reveal_pattern: val('reveal_pattern'), flip_at_once: val('flip_at_once'), flip_style: val('flip_style'), full: chk('full'), font: val('font'), shade: +val('shade'), gestures: chk('gestures'), night_screen: chk('night_screen'), types: {}, weights: {}, sources: {} };
     B_TYPES.forEach(function (t) { sc.types[t[0]] = chk('type.' + t[0]); });
     ['personal', 'live', 'scheduled', 'ambient'].forEach(function (t) { sc.weights[t] = val('w.' + t); });
     BS.kinds.forEach(function (k) { var v = val('src.' + k.kind); sc.sources[k.kind] = { on: v === '' ? null : v === '1' }; });

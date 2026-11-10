@@ -21,7 +21,7 @@ export const TYPE_DEFAULTS = {
   ambient: { dwell: 30, weight: 1, accent: '' }
 };
 
-export function newState() { return { cur: null, since: 0, last: {}, rr: {}, bag: [], lastAmbient: null, skip: false }; }
+export function newState() { return { cur: null, since: 0, last: {}, rr: {}, bag: [], lastAmbient: null, skip: false, awaitingReveal: null }; }
 
 function active(c, now) {
   return (!c.starts_at || now >= c.starts_at) && (!c.expires_at || now < c.expires_at) && (!c.stale_after || now < c.stale_after);
@@ -83,10 +83,22 @@ export function select(cards, st, now, opts = {}) {
       else if (g) pick = lru(notCur(groups[g]))[0];
     }
   }
-  if (!pick) { st.cur = null; return { card: null, switched: !!cur }; }
+  if (!pick) { st.cur = null; st.awaitingReveal = null; return { card: null, switched: !!cur }; }
   const switched = pick.key !== st.cur;
   st.cur = pick.key; st.since = now; st.last[pick.key] = now;
+  // Dwell counts from reveal-complete (frame POSTs /api/board/revealed). Until then since is the switch
+  // time as a fallback so offline frames still rotate; markRevealed moves since forward to the real end.
+  st.awaitingReveal = switched ? pick.key : st.awaitingReveal;
   return { card: pick, switched };
+}
+
+/** Frame: the last tile of `key` just finished. Starts (or restarts) that card's dwell clock. */
+export function markRevealed(st, key, now = Date.now()) {
+  if (!st || !key) return { ok: false, reason: 'missing' };
+  if (st.cur !== key) return { ok: false, reason: 'stale' }; // a newer card took over mid-reveal
+  st.since = now;
+  st.awaitingReveal = null;
+  return { ok: true };
 }
 
 // Shuffle bag: every ambient card once before any repeats; a new cycle doesn't start with the one just shown.

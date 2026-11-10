@@ -21,13 +21,38 @@
 .g { position: absolute; left: 0; right: 0; top: 0; display: block; text-align: center; font-style: normal; }
 .bb .g { top: -100%; }
 .bc:after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: #000; z-index: 3; } /* the hinge (colour per palette) */
-.fl { z-index: 2; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.ft { -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; -webkit-animation: bdTop .14s ease-in both; animation: bdTop .14s ease-in both; }
-.fb { -webkit-transform-origin: 50% 0; transform-origin: 50% 0; -webkit-animation: bdBot .14s ease-out .14s both; animation: bdBot .14s ease-out .14s both; }
+.fl { z-index: 2; -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  visibility: hidden; pointer-events: none; } /* persistent flaps: hidden while idle (not display:none) */
+.ft { -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; }
+.fb { -webkit-transform-origin: 50% 0; transform-origin: 50% 0; }
+/* .run turns a flap on for one flip; animation name/duration come from #board-flip-style */
+.fl.run { visibility: visible; }
+/* 3d (default): rotateX with the cell's perspective */
 @-webkit-keyframes bdTop { from { -webkit-transform: rotateX(0deg); } to { -webkit-transform: rotateX(-90deg); } }
 @keyframes bdTop { from { transform: rotateX(0deg); } to { transform: rotateX(-90deg); } }
 @-webkit-keyframes bdBot { from { -webkit-transform: rotateX(90deg); } to { -webkit-transform: rotateX(0deg); } }
 @keyframes bdBot { from { transform: rotateX(90deg); } to { transform: rotateX(0deg); } }
+/* flat: 2D scaleY fold — no perspective on the cell, no rotateX */
+.bd.flip-flat .bc { -webkit-perspective: none; perspective: none; }
+.bd.flip-flat .ft.run { -webkit-animation-name: bdFlatTop; animation-name: bdFlatTop; }
+.bd.flip-flat .fb.run { -webkit-animation-name: bdFlatBot; animation-name: bdFlatBot; }
+@-webkit-keyframes bdFlatTop { from { -webkit-transform: scaleY(1); } to { -webkit-transform: scaleY(0); } }
+@keyframes bdFlatTop { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+@-webkit-keyframes bdFlatBot { from { -webkit-transform: scaleY(0); } to { -webkit-transform: scaleY(1); } }
+@keyframes bdFlatBot { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+/* alt keyframe names: toggle .alt on .ft/.fb to restart the animation without a layout read */
+@-webkit-keyframes bdTop2 { from { -webkit-transform: rotateX(0deg); } to { -webkit-transform: rotateX(-90deg); } }
+@keyframes bdTop2 { from { transform: rotateX(0deg); } to { transform: rotateX(-90deg); } }
+@-webkit-keyframes bdBot2 { from { -webkit-transform: rotateX(90deg); } to { -webkit-transform: rotateX(0deg); } }
+@keyframes bdBot2 { from { transform: rotateX(90deg); } to { transform: rotateX(0deg); } }
+@-webkit-keyframes bdFlatTop2 { from { -webkit-transform: scaleY(1); } to { -webkit-transform: scaleY(0); } }
+@keyframes bdFlatTop2 { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+@-webkit-keyframes bdFlatBot2 { from { -webkit-transform: scaleY(0); } to { -webkit-transform: scaleY(1); } }
+@keyframes bdFlatBot2 { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.bd .ft.run.alt { -webkit-animation-name: bdTop2; animation-name: bdTop2; }
+.bd .fb.run.alt { -webkit-animation-name: bdBot2; animation-name: bdBot2; }
+.bd.flip-flat .ft.run.alt { -webkit-animation-name: bdFlatTop2; animation-name: bdFlatTop2; }
+.bd.flip-flat .fb.run.alt { -webkit-animation-name: bdFlatBot2; animation-name: bdFlatBot2; }
 /* server unreachable: the last grid stays; a small dot says it may be old */
 .bd.is-stale:after { content: ''; position: absolute; right: 8px; bottom: 6px; width: 8px; height: 8px; border-radius: 50%; background: #8A7A62; }
 .bd-off { color: #A8A29A; font-size: 28px; text-align: center; line-height: 1.4; }
@@ -51,4 +76,5 @@ html.board-full .bd { border-color: #000; }
 .bd-hint.is-in { opacity: 1; }
 /* quiet hours on a "night screen" Flipboard: night colours (board.js) and a dim, warm background like night.css */
 html.board-night .view[data-view="board"], html.board-night.board-full .view[data-view="board"] { background: #000; }
-html.board-night .bd { opacity: .8; }
+/* night dim baked into palette colours in board.js — no opacity on .bd during flips */
+html.board-night .bd { opacity: 1; }
