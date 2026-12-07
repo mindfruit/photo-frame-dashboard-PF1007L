@@ -1,138 +1,1614 @@
 {
-"source": "Benjamin Franklin, The Way to Wealth (1758; Poor Richard's Almanack sayings). Text from Project Gutenberg eBook #43855 (Darton edition, London 1810).",
-"licence": "Public domain (published 1758/1810; author died 1790).",
-"quotes": [
-{
-"text": "A word to the wise is enough.",
-"by": "Ben Franklin"
-},
-{
-"text": "God helps them that help themselves.",
-"by": "Ben Franklin"
-},
-{
-"text": "Sloth, like rust, consumes faster than labour wears, while the used key is always bright.",
-"by": "Ben Franklin"
-},
-{
-"text": "Dost thou love life? Then do not squander time, for that is the stuff life is made of.",
-"by": "Ben Franklin"
-},
-{
-"text": "The sleeping fox catches no poultry.",
-"by": "Ben Franklin"
-},
-{
-"text": "Lost time is never found again.",
-"by": "Ben Franklin"
-},
-{
-"text": "At the working man's house hunger looks in, but dares not enter.",
-"by": "Ben Franklin"
-},
-{
-"text": "Industry pays debts, while despair increaseth them.",
-"by": "Ben Franklin"
-},
-{
-"text": "Work while it is called to-day, for you know not how much you may be hindered to-morrow.",
-"by": "Ben Franklin"
-},
-{
-"text": "The cat in gloves catches no mice.",
-"by": "Ben Franklin"
-},
-{
-"text": "Industry gives comfort, and plenty, and respect.",
-"by": "Ben Franklin"
-},
-{
-"text": "Three removes are as bad as a fire.",
-"by": "Ben Franklin"
-},
-{
-"text": "Keep thy shop, and thy shop will keep thee.",
-"by": "Ben Franklin"
-},
-{
-"text": "If you would have your business done, go; if not, send.",
-"by": "Ben Franklin"
-},
-{
-"text": "He that by the plow would thrive, himself must either hold or drive.",
-"by": "Ben Franklin"
-},
-{
-"text": "The eye of the master will do more work than both his hands.",
-"by": "Ben Franklin"
-},
-{
-"text": "Want of care does us more damage than want of knowledge.",
-"by": "Ben Franklin"
-},
-{
-"text": "Many a little makes a mickle.",
-"by": "Ben Franklin"
-},
-{
-"text": "A small leak will sink a great ship.",
-"by": "Ben Franklin"
-},
-{
-"text": "Fools make feasts, and wise men eat them.",
-"by": "Ben Franklin"
-},
-{
-"text": "At a great pennyworth pause a while.",
-"by": "Ben Franklin"
-},
-{
-"text": "Silks and satins, scarlet and velvets, put out the kitchen fire.",
-"by": "Ben Franklin"
-},
-{
-"text": "A ploughman on his legs is higher than a gentleman on his knees.",
-"by": "Ben Franklin"
-},
-{
-"text": "When the well is dry, they know the worth of water.",
-"by": "Ben Franklin"
-},
-{
-"text": "Pride is as loud a beggar as Want, and a great deal more saucy.",
-"by": "Ben Franklin"
-},
-{
-"text": "It is easier to suppress the first desire, than to satisfy all that follow it.",
-"by": "Ben Franklin"
-},
-{
-"text": "Vessels large may venture more, but little boats should keep near shore.",
-"by": "Ben Franklin"
-},
-{
-"text": "It is hard for an empty bag to stand upright.",
-"by": "Ben Franklin"
-},
-{
-"text": "No morning sun lasts a whole day.",
-"by": "Ben Franklin"
-},
-{
-"text": "It is easier to build two chimneys, than to keep one in fuel.",
-"by": "Ben Franklin"
-},
-{
-"text": "Experience keeps a dear school, but fools will learn in no other.",
-"by": "Ben Franklin"
-},
-{
-"text": "We may give advice, but we cannot give conduct.",
-"by": "Ben Franklin"
-},
-{
-"text": "They that will not be counselled cannot be helped.",
-"by": "Ben Franklin"
-}
-]
+  "source": "Benjamin Franklin, The Way to Wealth (1758; Poor Richard's Almanack sayings). Text from Project Gutenberg eBook #43855 (Darton edition, London 1810). Plus wisdom quotes from quotable.io (fetched 2026-11-09), filtered to those that fit a 22x6 board.",
+  "licence": "Public domain (published 1758/1810; author died 1790).",
+  "quotes": [
+    {
+      "text": "A word to the wise is enough.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "God helps them that help themselves.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Sloth, like rust, consumes faster than labour wears, while the used key is always bright.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Dost thou love life? Then do not squander time, for that is the stuff life is made of.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "The sleeping fox catches no poultry.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Lost time is never found again.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "At the working man's house hunger looks in, but dares not enter.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Industry pays debts, while despair increaseth them.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Work while it is called to-day, for you know not how much you may be hindered to-morrow.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "The cat in gloves catches no mice.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Industry gives comfort, and plenty, and respect.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Three removes are as bad as a fire.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Keep thy shop, and thy shop will keep thee.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "If you would have your business done, go; if not, send.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "He that by the plow would thrive, himself must either hold or drive.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "The eye of the master will do more work than both his hands.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Want of care does us more damage than want of knowledge.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Many a little makes a mickle.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "A small leak will sink a great ship.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Fools make feasts, and wise men eat them.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "At a great pennyworth pause a while.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Silks and satins, scarlet and velvets, put out the kitchen fire.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "A ploughman on his legs is higher than a gentleman on his knees.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "When the well is dry, they know the worth of water.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Pride is as loud a beggar as Want, and a great deal more saucy.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "It is easier to suppress the first desire, than to satisfy all that follow it.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Vessels large may venture more, but little boats should keep near shore.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "It is hard for an empty bag to stand upright.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "No morning sun lasts a whole day.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "It is easier to build two chimneys, than to keep one in fuel.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Experience keeps a dear school, but fools will learn in no other.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "We may give advice, but we cannot give conduct.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "They that will not be counselled cannot be helped.",
+      "by": "Ben Franklin"
+    },
+    {
+      "text": "Along with success comes a reputation for wisdom.",
+      "by": "Euripides"
+    },
+    {
+      "text": "What happens is not as important as how you react to what happens.",
+      "by": "Ellen Glasgow"
+    },
+    {
+      "text": "Knowledge without justice ought to be called cunning rather than wisdom.",
+      "by": "Plato"
+    },
+    {
+      "text": "Between saying and doing, many a pair of shoes is worn out.",
+      "by": "Iris Murdoch"
+    },
+    {
+      "text": "If you do not change direction, you may end up where you are heading.",
+      "by": "Laozi"
+    },
+    {
+      "text": "Each day provides its own gifts.",
+      "by": "Marcus Aurelius"
+    },
+    {
+      "text": "Vanity can easily overtake wisdom. It usually overtakes common sense.",
+      "by": "Julian Casablancas"
+    },
+    {
+      "text": "Time changes everything except something within us which is always surprised by change.",
+      "by": "Thomas Hardy"
+    },
+    {
+      "text": "He who controls others may be powerful, but he who has mastered himself is mightier still.",
+      "by": "Laozi"
+    },
+    {
+      "text": "Our character is what we do when we think no one is looking.",
+      "by": "H. Jackson Brown Jr."
+    },
+    {
+      "text": "We are made wise not by the recollection of our past, but by the responsibility for our future.",
+      "by": "Bernard Shaw"
+    },
+    {
+      "text": "Only put off until tomorrow what you are willing to die having left undone.",
+      "by": "Pablo Picasso"
+    },
+    {
+      "text": "Wisdom is found only in truth.",
+      "by": "Johann Wolfgang von Goethe"
+    },
+    {
+      "text": "Wisdom has never made a bigot, but learning has.",
+      "by": "Josh Billings"
+    },
+    {
+      "text": "Those that know, do. Those that understand, teach.",
+      "by": "Aristotle"
+    },
+    {
+      "text": "Wisdom alone is the science of other sciences.",
+      "by": "Plato"
+    },
+    {
+      "text": "If you don't know where you are going, any road will get you there.",
+      "by": "Lewis Carroll"
+    },
+    {
+      "text": "We are wiser than we know.",
+      "by": "Ralph Waldo Emerson"
+    },
+    {
+      "text": "I prefer the folly of enthusiasm to the indifference of wisdom.",
+      "by": "Anatole France"
+    },
+    {
+      "text": "Without courage, wisdom bears no fruit.",
+      "by": "Baltasar Gracián"
+    },
+    {
+      "text": "It is with our passions, as it is with fire and water, they are good servants but bad masters.",
+      "by": "Aesop"
+    },
+    {
+      "text": "The key to growth is the introduction of higher dimensions of consciousness into our awareness.",
+      "by": "Laozi"
+    },
+    {
+      "text": "The higher we are placed, the more humbly we should walk.",
+      "by": "Cicero"
+    },
+    {
+      "text": "It is the quality of our work which will please God, not the quantity.",
+      "by": "Mahatma Gandhi"
+    },
+    {
+      "text": "We are masters of the unsaid words, but slaves of those we let slip out.",
+      "by": "Winston Churchill"
+    },
+    {
+      "text": "Whatever you do in life, surround yourself with smart people who'll argue with you.",
+      "by": "John Wooden"
+    },
+    {
+      "text": "I'd rather regret the things I've done than regret the things I haven't done.",
+      "by": "Lucille Ball"
+    },
+    {
+      "text": "Train up a fig tree in the way it should go, and when you are old sit under the shade of it.",
+      "by": "Charles Dickens"
+    },
+    {
+      "text": "The young man knows the rules, but the old man knows the exceptions.",
+      "by": "Oliver Wendell Holmes Jr."
+    },
+    {
+      "text": "The virtue of justice consists in moderation, as regulated by wisdom.",
+      "by": "Aristotle"
+    },
+    {
+      "text": "Knowing others is wisdom, knowing yourself is Enlightenment.",
+      "by": "Laozi"
+    },
+    {
+      "text": "Wisdom begins at the end.",
+      "by": "Daniel Webster"
+    },
+    {
+      "text": "We must become the change we want to see.",
+      "by": "Mahatma Gandhi"
+    },
+    {
+      "text": "Most people are about as happy as they make up their minds to be",
+      "by": "Abraham Lincoln"
+    },
+    {
+      "text": "When an opponent comes forward, move in and greet him; if he wants to pull back, send him on his way.",
+      "by": "Morihei Ueshiba"
+    },
+    {
+      "text": "Be the change that you want to see in the world.",
+      "by": "Mahatma Gandhi"
+    },
+    {
+      "text": "Irony is the gaiety of reflection and the joy of wisdom.",
+      "by": "Anatole France"
+    },
+    {
+      "text": "To study and not think is a waste. To think and not study is dangerous.",
+      "by": "Confucius"
+    },
+    {
+      "text": "Respect should be earned by actions, and not acquired by years.",
+      "by": "Frank Lloyd Wright"
+    },
+    {
+      "text": "The invariable mark of wisdom is to see the miraculous in the common.",
+      "by": "Ralph Waldo Emerson"
+    },
+    {
+      "text": "Happiness is when what you think, what you say, and what you do are in harmony.",
+      "by": "Mahatma Gandhi"
+    },
+    {
+      "text": "Pure, holy simplicity confounds all the wisdom of this world and the wisdom of the flesh.",
+      "by": "Francis of Assisi"
+    },
+    {
+      "text": "It's the little details that are vital. Little things make big things happen.",
+      "by": "John Wooden"
+    },
+    {
+      "text": "All things must come to the soul from its roots, from where it is planted.",
+      "by": "Teresa of Ávila"
+    },
+    {
+      "text": "There are three classes of men; lovers of wisdom, lovers of honor, and lovers of gain.",
+      "by": "Plato"
+    },
+    {
+      "text": "Argue for your limitations, and sure enough they're yours.",
+      "by": "Richard Bach"
+    },
+    {
+      "text": "The Superior Man is aware of Righteousness, the inferior man is aware of advantage.",
+      "by": "Confucius"
+    },
+    {
+      "text": "It is impossible to love and to be wise.",
+      "by": "Francis Bacon"
+    },
+    {
+      "text": "Forgiveness is choosing to love. It is the first skill of self-giving love.",
+      "by": "Mahatma Gandhi"
+    },
+    {
+      "text": "There is more wisdom in your body than in your deepest philosophy.",
+      "by": "Friedrich Nietzsche"
+    },
+    {
+      "text": "I am not bothered by the fact that I am unknown. I am bothered when I do not know others.",
+      "by": "Confucius"
+    },
+    {
+      "text": "Thought is the blossom; language the bud; action the fruit behind it.",
+      "by": "Ralph Waldo Emerson"
+    },
+    {
+      "text": "The future belongs to those who believe in the beauty of their dreams.",
+      "by": "Eleanor Roosevelt"
+    },
+    {
+      "text": "If you change the way you look at things, the things you look at change.",
+      "by": "Wayne Dyer"
+    },
+    {
+      "text": "A poem begins in delight and ends in wisdom.",
+      "by": "Robert Frost"
+    },
+    {
+      "text": "Pick battles big enough to matter, small enough to win.",
+      "by": "Jonathan Kozol"
+    },
+    {
+      "text": "Our greatest glory is not in never falling, but in rising every time we fall.",
+      "by": "Confucius"
+    },
+    {
+      "text": "To be wronged is nothing unless you continue to remember it.",
+      "by": "Confucius"
+    },
+    {
+      "text": "An ant on the move does more than a dozing ox",
+      "by": "Laozi"
+    },
+    {
+      "text": "The wisdom of the wise, and the experience of ages, may be preserved by quotation.",
+      "by": "Isaac D'Israeli"
+    },
+    {
+      "text": "Education is the most powerful weapon which you can use to change the world.",
+      "by": "Nelson Mandela"
+    },
+    {
+      "text": "In wisdom gathered over time I have found that every experience is a form of exploration.",
+      "by": "Ansel Adams"
+    },
+    {
+      "text": "Wisdom is the supreme part of happiness.",
+      "by": "Sophocles"
+    },
+    {
+      "text": "Wisdom often times consists of knowing what to do next.",
+      "by": "Herbert Hoover"
+    },
+    {
+      "text": "He who knows that enough is enough will always have enough.",
+      "by": "Laozi"
+    },
+    {
+      "text": "Strength does not come from physical capacity. It comes from an indomitable will.",
+      "by": "Mahatma Gandhi"
+    },
+    {
+      "text": "To see things in the seed, that is genius.",
+      "by": "Laozi"
+    },
+    {
+      "text": "Wisdom has its root in goodness, not goodness its root in wisdom.",
+      "by": "Ralph Waldo Emerson"
+    },
+    {
+      "text": "Mistakes are the usual bridge between inexperience and wisdom.",
+      "by": "Phyllis Grissim-Theroux"
+    },
+    {
+      "text": "I have always found that mercy bears richer fruits than strict justice.",
+      "by": "Abraham Lincoln"
+    },
+    {
+      "text": "We gain the strength of the temptation we resist.",
+      "by": "Ralph Waldo Emerson"
+    },
+    {
+      "text": "Quick decisions are unsafe decisions.",
+      "by": "Sophocles"
+    },
+    {
+      "text": "It is the neglect of timely repair that makes rebuilding necessary.",
+      "by": "Richard Whately"
+    },
+    {
+      "text": "There is nothing permanent except change.",
+      "by": "Heraclitus"
+    },
+    {
+      "text": "Wisdom consists of the anticipation of consequences.",
+      "by": "Norman Cousins"
+    },
+    {
+      "text": "It is good even for old men to learn wisdom.",
+      "by": "Aeschylus"
+    },
+    {
+      "text": "Knowledge is of no value unless you put it into practice.",
+      "by": "Anton Chekhov"
+    },
+    {
+      "text": "The weak can never forgive. Forgiveness is the attribute of the strong.",
+      "by": "Mahatma Gandhi"
+    },
+    {
+      "text": "From wonder into wonder existence opens.",
+      "by": "Laozi"
+    },
+    {
+      "text": "In action a great heart is the chief qualification. In work, a great head.",
+      "by": "Arthur Schopenhauer"
+    },
+    {
+      "text": "Anticipate the difficult by managing the easy.",
+      "by": "Laozi"
+    },
+    {
+      "text": "The doors of wisdom are never shut.",
+      "by": "Benjamin Franklin"
+    },
+    {
+      "text": "To lead people walk behind them.",
+      "by": "Laozi"
+    },
+    {
+      "text": "They must often change, who would be constant in happiness or wisdom.",
+      "by": "Confucius"
+    },
+    {
+      "text": "Think big thoughts but relish small pleasures.",
+      "by": "H. Jackson Brown Jr."
+    },
+    {
+      "text": "Even if you're on the right track, you'll get run over if you just sit there.",
+      "by": "Will Rogers"
+    },
+    {
+      "text": "Does wisdom perhaps appear on the earth as a raven which is inspired by the smell of carrion?",
+      "by": "Friedrich Nietzsche"
+    },
+    {
+      "text": "He who lives in harmony with himself lives in harmony with the universe.",
+      "by": "Marcus Aurelius"
+    },
+    {
+      "text": "The superior man blames himself. The inferior man blames others.",
+      "by": "Don Shula"
+    },
+    {
+      "text": "What we achieve inwardly will change outer reality.",
+      "by": "Plutarch"
+    },
+    {
+      "text": "Many sophisticated, intelligent people lack wisdom and common sense.",
+      "by": "Joyce Meyer"
+    },
+    {
+      "text": "I never see what has been done; I only see what remains to be done.",
+      "by": "Marie Curie"
+    },
+    {
+      "text": "All wisdom does not reside in Delhi.",
+      "by": "P. Chidambaram"
+    },
+    {
+      "text": "What wisdom can you find that is greater than kindness?",
+      "by": "Jean-Jacques Rousseau"
+    },
+    {
+      "text": "It's better to be a lion for a day than a sheep all your life.",
+      "by": "Elizabeth Kenny"
+    },
+    {
+      "text": "Silence at the proper season is wisdom, and better than any speech.",
+      "by": "Plutarch"
+    },
+    {
+      "text": "Logic is the beginning of wisdom, not the end.",
+      "by": "Leonard Nimoy"
+    },
+    {
+      "text": "To change one's life, start immediately, do it flamboyantly, no exceptions.",
+      "by": "William James"
+    },
+    {
+      "text": "The only true wisdom is in knowing you know nothing.",
+      "by": "Isocrates"
+    },
+    {
+      "text": "Life is a travelling to the edge of knowledge, then a leap taken.",
+      "by": "Laurence J. Peter"
+    },
+    {
+      "text": "He who is fixed to a star does not change his mind.",
+      "by": "Leonardo da Vinci"
+    },
+    {
+      "text": "Cunning... is but the low mimic of wisdom.",
+      "by": "Plato"
+    },
+    {
+      "text": "You really can change the world if you care enough.",
+      "by": "Marian Wright Edelman"
+    },
+    {
+      "text": "When I let go of what I am, I become what I might be.",
+      "by": "Laozi"
+    },
+    {
+      "text": "All difficult things have their origin in that which is easy, and great things in that which is small.",
+      "by": "Laozi"
+    },
+    {
+      "text": "Habit, if not resisted, soon becomes necessity.",
+      "by": "Augustine of Hippo"
+    },
+    {
+      "text": "When you realize there is nothing lacking, the whole world belongs to you.",
+      "by": "Laozi"
+    },
+    {
+      "text": "Change your thoughts and you change your world.",
+      "by": "Norman Vincent Peale"
+    },
+    {
+      "text": "If you want a thing done well, do it yourself.",
+      "by": "Napoleon"
+    },
+    {
+      "text": "Give me a lever long enough and a fulcrum on which to place it, and I shall move the world.",
+      "by": "Archimedes"
+    },
+    {
+      "text": "Great acts are made up of small deeds.",
+      "by": "Laozi"
+    },
+    {
+      "text": "Never find fault with the absent.",
+      "by": "Alexander Pope"
+    },
+    {
+      "text": "The greatest obstacle to discovery is not ignorance - it is the illusion of knowledge.",
+      "by": "Daniel J. Boorstin"
+    },
+    {
+      "text": "Wherever you go, go with all your heart.",
+      "by": "Confucius"
+    },
+    {
+      "text": "Always bear in mind that your own resolution to succeed is more important than any one thing.",
+      "by": "Abraham Lincoln"
+    },
+    {
+      "text": "Reality is merely an illusion, albeit a very persistent one.",
+      "by": "Albert Einstein"
+    },
+    {
+      "text": "With age comes wisdom and a high sex drive. And the wisdom to enjoy it.",
+      "by": "Amber Valletta"
+    },
+    {
+      "text": "Wisdom is oftentimes nearer when we stoop than when we soar.",
+      "by": "William Wordsworth"
+    },
+    {
+      "text": "Never tell people how to do things. Tell them what to do and they will surprise you with their ingenuity.",
+      "by": "George S. Patton"
+    },
+    {
+      "text": "If you only have a hammer, you tend to see every problem as a nail.",
+      "by": "Abraham Maslow"
+    },
+    {
+      "text": "When I do good I feel good, when I do bad I feel bad, and that's my religion.",
+      "by": "Abraham Lincoln"
+    },
+    {
+      "text": "It has long been an axiom of mine that the little things are infinitely the most important.",
+      "by": "Arthur Conan Doyle"
+    },
+    {
+      "text": "But man is not made for defeat. A man can be destroyed but not defeated.",
+      "by": "Ernest Hemingway"
+    },
+    {
+      "text": "Knowledge is knowing that a tomato is a fruit. Wisdom is knowing not to put it in a fruit salad.",
+      "by": "Brian O'Driscoll"
+    },
+    {
+      "text": "Leave no stone unturned.",
+      "by": "Euripides"
+    },
+    {
+      "text": "Spectacular achievement is always preceded by unspectacular preparation.",
+      "by": "Robert Schuller"
+    },
+    {
+      "text": "The things that one most wants to do are the things that are probably most worth doing.",
+      "by": "Winifred Holtby"
+    },
+    {
+      "text": "When you have got an elephant by the hind legs and he is trying to run away, it's best to let him run.",
+      "by": "Abraham Lincoln"
+    },
+    {
+      "text": "No party has a monopoly on wisdom. No democracy works without compromise.",
+      "by": "Barack Obama"
+    },
+    {
+      "text": "None knows the weight of another's burden.",
+      "by": "George Herbert"
+    },
+    {
+      "text": "Never interrupt someone doing what you said couldn't be done.",
+      "by": "Amelia Earhart"
+    },
+    {
+      "text": "I walk slowly, but I never walk backward.",
+      "by": "Abraham Lincoln"
+    },
+    {
+      "text": "Imagination is the highest kite one can fly.",
+      "by": "Lauren Bacall"
+    },
+    {
+      "text": "Always seek out the seed of triumph in every adversity.",
+      "by": "Og Mandino"
+    },
+    {
+      "text": "At the center of your being, you have the answer; you know who you are, and you know what you want.",
+      "by": "Laozi"
+    },
+    {
+      "text": "He who conquers others is strong; He who conquers himself is mighty.",
+      "by": "Laozi"
+    },
+    {
+      "text": "It has been my experience that folks who have no vices have very few virtues.",
+      "by": "Abraham Lincoln"
+    },
+    {
+      "text": "Never interrupt your enemy when he is making a mistake.",
+      "by": "Napoleon"
+    },
+    {
+      "text": "The superior man acts before he speaks, and afterwards speaks according to his action.",
+      "by": "Confucius"
+    },
+    {
+      "text": "Patience is the companion of wisdom.",
+      "by": "Augustine of Hippo"
+    },
+    {
+      "text": "Doing nothing is better than being busy doing nothing.",
+      "by": "Laozi"
+    },
+    {
+      "text": "One who is too insistent on his own views, finds few to agree with him.",
+      "by": "Laozi"
+    },
+    {
+      "text": "You can't shake hands with a clenched fist.",
+      "by": "Indira Gandhi"
+    },
+    {
+      "text": "All this worldly wisdom was once the unamiable heresy of some wise man.",
+      "by": "Henry David Thoreau"
+    },
+    {
+      "text": "A heart well prepared for adversity in bad times hopes, and in good times fears for a change in fortune.",
+      "by": "Horace"
+    },
+    {
+      "text": "Those who cannot learn from history are doomed to repeat it.",
+      "by": "George Santayana"
+    },
+    {
+      "text": "I know that inner wisdom is more precious than wealth. The more you spend it, the more you gain.",
+      "by": "Oprah Winfrey"
+    },
+    {
+      "text": "He who knows others is wise. He who knows himself is enlightened.",
+      "by": "Laozi"
+    },
+    {
+      "text": "There are three faithful friends - an old wife, an old dog, and ready money.",
+      "by": "Benjamin Franklin"
+    },
+    {
+      "text": "Knowledge speaks, but wisdom listens.",
+      "by": "Jimi Hendrix"
+    },
+    {
+      "text": "There is a wisdom of the head, and a wisdom of the heart.",
+      "by": "Charles Dickens"
+    },
+    {
+      "text": "Our greatness lies not so much in being able to remake the world as being able to remake ourselves.",
+      "by": "Mahatma Gandhi"
+    },
+    {
+      "text": "Step with care and great tact and remember that Life's a Great Balancing Act.",
+      "by": "Dr. Seuss"
+    },
+    {
+      "text": "Where there is love there is life.",
+      "by": "Mahatma Gandhi"
+    },
+    {
+      "text": "If you would take, you must first give, this is the beginning of intelligence.",
+      "by": "Laozi"
+    },
+    {
+      "text": "Not engaging in ignorance is wisdom.",
+      "by": "Bodhidharma"
+    },
+    {
+      "text": "Be as you wish to seem.",
+      "by": "Socrates"
+    },
+    {
+      "text": "Good judgment comes from experience, and a lot of that comes from bad judgment.",
+      "by": "Will Rogers"
+    },
+    {
+      "text": "Love is the wisdom of the fool and the folly of the wise.",
+      "by": "Samuel Johnson"
+    },
+    {
+      "text": "He who knows himself is enlightened.",
+      "by": "Laozi"
+    },
+    {
+      "text": "To be wrong is nothing unless you continue to remember it.",
+      "by": "Confucius"
+    },
+    {
+      "text": "You've got to go out on a limb sometimes because that's where the fruit is.",
+      "by": "Will Rogers"
+    },
+    {
+      "text": "The superior man is satisfied and composed; the mean man is always full of distress.",
+      "by": "Confucius"
+    },
+    {
+      "text": "What you do not want done to yourself, do not do to others.",
+      "by": "Confucius"
+    },
+    {
+      "text": "It's not what happens to you, but how you react to it that matters.",
+      "by": "Epictetus"
+    },
+    {
+      "text": "Every man is a damn fool for at least five minutes every day; wisdom consists in not exceeding the limit.",
+      "by": "Elbert Hubbard"
+    },
+    {
+      "text": "Things do not change; we change.",
+      "by": "Henry David Thoreau"
+    },
+    {
+      "text": "This is the final test of a gentleman: his respect for those who can be of no possible value to him.",
+      "by": "William Lyon Phelps"
+    },
+    {
+      "text": "Where there is charity and wisdom, there is neither fear nor ignorance.",
+      "by": "Francis of Assisi"
+    },
+    {
+      "text": "In life, all good things come hard, but wisdom is the hardest to come by.",
+      "by": "Lucille Ball"
+    },
+    {
+      "text": "Persuasion is often more effectual than force.",
+      "by": "Aesop"
+    },
+    {
+      "text": "The day of fortune is like a harvest day, we must be busy when the corn is ripe.",
+      "by": "Torquato Tasso"
+    },
+    {
+      "text": "Nine-tenths of wisdom is being wise in time.",
+      "by": "Theodore Roosevelt"
+    },
+    {
+      "text": "The more sand that has escaped from the hourglass of our life, the clearer we should see through it.",
+      "by": "Jean-Paul Sartre"
+    },
+    {
+      "text": "Experience is not what happens to you; it's what you do with what happens to you.",
+      "by": "Aldous Huxley"
+    },
+    {
+      "text": "Everything has beauty, but not everyone sees it.",
+      "by": "Confucius"
+    },
+    {
+      "text": "It requires wisdom to understand wisdom: the music is nothing if the audience is deaf.",
+      "by": "Walter Lippmann"
+    },
+    {
+      "text": "Everything you are against weakens you. Everything you are for empowers you.",
+      "by": "Wayne Dyer"
+    },
+    {
+      "text": "Wisdom comes alone through suffering.",
+      "by": "Aeschylus"
+    },
+    {
+      "text": "Start with what is right rather than what is acceptable.",
+      "by": "Franz Kafka"
+    },
+    {
+      "text": "Always keep an open mind and a compassionate heart.",
+      "by": "Phil Jackson"
+    },
+    {
+      "text": "No man was ever wise by chance.",
+      "by": "Seneca the Younger"
+    },
+    {
+      "text": "A lie gets halfway around the world before the truth has a chance to get its pants on.",
+      "by": "Winston Churchill"
+    },
+    {
+      "text": "Study the past, if you would divine the future.",
+      "by": "Confucius"
+    },
+    {
+      "text": "The fall of dropping water wears away the Stone.",
+      "by": "Lucretius"
+    },
+    {
+      "text": "If I am not for myself, who will be for me? If I am not for others, what am I? And if not now, when?",
+      "by": "Rabbi Hillel"
+    },
+    {
+      "text": "It is not wisdom but Authority that makes a law.",
+      "by": "Thomas Hobbes"
+    },
+    {
+      "text": "It is the nature of the wise to resist pleasures, but the foolish to be a slave to them.",
+      "by": "Epictetus"
+    },
+    {
+      "text": "Honesty is the first chapter in the book of wisdom.",
+      "by": "Thomas Jefferson"
+    },
+    {
+      "text": "I want you to be everything that's you, deep at the center of your being.",
+      "by": "Confucius"
+    },
+    {
+      "text": "A long habit of not thinking a thing wrong gives it a superficial appearance of being right.",
+      "by": "Thomas Paine"
+    },
+    {
+      "text": "Ability will never catch up with the demand for it.",
+      "by": "Confucius"
+    },
+    {
+      "text": "The truest greatness lies in being kind, the truest wisdom in a happy mind.",
+      "by": "Ella Wheeler Wilcox"
+    },
+    {
+      "text": "Begin, be bold, and venture to be wise.",
+      "by": "Horace"
+    },
+    {
+      "text": "Adopt the pace of nature: her secret is patience.",
+      "by": "Ralph Waldo Emerson"
+    },
+    {
+      "text": "Loss is nothing else but change, and change is Nature's delight.",
+      "by": "Marcus Aurelius"
+    },
+    {
+      "text": "True knowledge exists in knowing that you know nothing.",
+      "by": "Isocrates"
+    },
+    {
+      "text": "They say that time changes things, but you actually have to change them yourself.",
+      "by": "Andy Warhol"
+    },
+    {
+      "text": "Much wisdom often goes with fewest words.",
+      "by": "Sophocles"
+    },
+    {
+      "text": "If one does not know to which port one is sailing, no wind is favorable.",
+      "by": "Seneca the Younger"
+    },
+    {
+      "text": "To profit from good advice requires more wisdom than to give it.",
+      "by": "Wilson Mizner"
+    },
+    {
+      "text": "The superior man is modest in his speech but exceeds in his actions.",
+      "by": "Confucius"
+    },
+    {
+      "text": "Work like you don't need the money. Love like you've never been hurt. Dance like nobody's watching.",
+      "by": "Satchel Paige"
+    },
+    {
+      "text": "The smallest deed is better than the greatest intention.",
+      "by": "John Burroughs"
+    },
+    {
+      "text": "The extreme limit of wisdom, that's what the public calls madness.",
+      "by": "Jean Cocteau"
+    },
+    {
+      "text": "The thoughts we choose to think are the tools we use to paint the canvas of our lives.",
+      "by": "Louise Hay"
+    },
+    {
+      "text": "Even youngish men can acquire wisdom as time goes by.",
+      "by": "John Bercow"
+    },
+    {
+      "text": "Wisdom begins in wonder.",
+      "by": "Socrates"
+    },
+    {
+      "text": "Don't talk about what you have done or what you are going to do.",
+      "by": "Thomas Jefferson"
+    },
+    {
+      "text": "Give a man a fish and you feed him for a day. Teach him how to fish and you feed him for a lifetime.",
+      "by": "Laozi"
+    },
+    {
+      "text": "It is never too late to be what you might have been.",
+      "by": "George Eliot"
+    },
+    {
+      "text": "He who knows, does not speak. He who speaks, does not know.",
+      "by": "Laozi"
+    },
+    {
+      "text": "A good head and a good heart are always a formidable combination.",
+      "by": "Nelson Mandela"
+    },
+    {
+      "text": "You have to do your own growing no matter how tall your grandfather was.",
+      "by": "Abraham Lincoln"
+    },
+    {
+      "text": "He who talks more is sooner exhausted.",
+      "by": "Laozi"
+    },
+    {
+      "text": "Make it your habit not to be critical about small things.",
+      "by": "Edward Everett Hale"
+    },
+    {
+      "text": "The more you like yourself, the less you are like anyone else, which makes you unique.",
+      "by": "Walt Disney"
+    },
+    {
+      "text": "Wise men make more opportunities than they find.",
+      "by": "Francis Bacon"
+    },
+    {
+      "text": "Obstacles are those frightful things you see when you take your eyes off your goal.",
+      "by": "Henry Ford"
+    },
+    {
+      "text": "We never understand how little we need in this world until we know the loss of it.",
+      "by": "J. M. Barrie"
+    },
+    {
+      "text": "By nature, man hates change; seldom will he quit his old home till it has actually fallen around his ears.",
+      "by": "Thomas Carlyle"
+    },
+    {
+      "text": "Before we acquire great power, we must acquire wisdom to use it well.",
+      "by": "Ralph Waldo Emerson"
+    },
+    {
+      "text": "When in doubt, don't.",
+      "by": "Benjamin Franklin"
+    },
+    {
+      "text": "Reviewing what you have learned and learning anew, you are fit to be a teacher.",
+      "by": "Confucius"
+    },
+    {
+      "text": "Beware of false knowledge; it is more dangerous than ignorance.",
+      "by": "Bernard Shaw"
+    },
+    {
+      "text": "If you want to go east, don't go west.",
+      "by": "Ramakrishna"
+    },
+    {
+      "text": "As you walk down the fairway of life you must smell the roses, for you only get to play one round.",
+      "by": "Ben Hogan"
+    },
+    {
+      "text": "Be content with your lot; one cannot be first in everything.",
+      "by": "Aesop"
+    },
+    {
+      "text": "Never accept ultimatums, conventional wisdom, or absolutes.",
+      "by": "Christopher Reeve"
+    },
+    {
+      "text": "Wisdom is the power to put our time and our knowledge to the proper use.",
+      "by": "Thomas J. Watson"
+    },
+    {
+      "text": "Applause is a receipt, not a bill.",
+      "by": "Dale Carnegie"
+    },
+    {
+      "text": "Life is really simple, but we insist on making it complicated.",
+      "by": "Confucius"
+    },
+    {
+      "text": "Science gives us knowledge, but only philosophy can give us wisdom.",
+      "by": "Will Durant"
+    },
+    {
+      "text": "You always have two choices: your commitment versus your fear.",
+      "by": "Sammy Davis Jr."
+    },
+    {
+      "text": "People don't notice whether it's winter or summer when they're happy.",
+      "by": "Anton Chekhov"
+    },
+    {
+      "text": "Appearances are often deceiving.",
+      "by": "Aesop"
+    },
+    {
+      "text": "Swim upstream. Go the other way. Ignore the conventional wisdom.",
+      "by": "Sam Walton"
+    },
+    {
+      "text": "If you don't like something, change it. If you can't change it, change your attitude.",
+      "by": "Maya Angelou"
+    },
+    {
+      "text": "When we are no longer able to change a situation - we are challenged to change ourselves.",
+      "by": "Viktor Frankl"
+    },
+    {
+      "text": "Fine words and an insinuating appearance are seldom associated with true virtue",
+      "by": "Confucius"
+    },
+    {
+      "text": "How many cares one loses when one decides not to be something but to be someone.",
+      "by": "Coco Chanel"
+    },
+    {
+      "text": "Music is a higher revelation than all wisdom and philosophy.",
+      "by": "Ludwig van Beethoven"
+    },
+    {
+      "text": "The universe is full of magical things, patiently waiting for our wits to grow sharper.",
+      "by": "Eden Phillpotts"
+    },
+    {
+      "text": "To acquire knowledge, one must study; but to acquire wisdom, one must observe.",
+      "by": "Marilyn vos Savant"
+    },
+    {
+      "text": "Ignorant men raise questions that wise men answered a thousand years ago.",
+      "by": "Johann Wolfgang von Goethe"
+    },
+    {
+      "text": "In every walk with nature, one receives far more than he seeks.",
+      "by": "John Muir"
+    },
+    {
+      "text": "Be the chief but never the lord.",
+      "by": "Laozi"
+    },
+    {
+      "text": "To conquer fear is the beginning of wisdom.",
+      "by": "Bertrand Russell"
+    },
+    {
+      "text": "The cautious seldom err.",
+      "by": "Confucius"
+    },
+    {
+      "text": "The function of wisdom is to discriminate between good and evil.",
+      "by": "Cicero"
+    },
+    {
+      "text": "Never reach out your hand unless you're willing to extend an arm.",
+      "by": "Pope Paul VI"
+    },
+    {
+      "text": "Silence is a source of great strength.",
+      "by": "Laozi"
+    },
+    {
+      "text": "If the shoe doesn't fit, must we change the foot?",
+      "by": "Gloria Steinem"
+    },
+    {
+      "text": "Wisdom is always an overmatch for strength.",
+      "by": "Phil Jackson"
+    },
+    {
+      "text": "The most certain sign of wisdom is cheerfulness.",
+      "by": "Michel de Montaigne"
+    },
+    {
+      "text": "Silence is the true friend that never betrays.",
+      "by": "Confucius"
+    },
+    {
+      "text": "To keep your secret is wisdom; but to expect others to keep it is folly.",
+      "by": "Samuel Johnson"
+    },
+    {
+      "text": "The time to repair the roof is when the sun is shining.",
+      "by": "John F. Kennedy"
+    },
+    {
+      "text": "He is no fool who gives what he cannot keep to gain what he cannot lose.",
+      "by": "Jim Elliot"
+    },
+    {
+      "text": "The power of intuitive understanding will protect you from harm until the end of your days.",
+      "by": "Laozi"
+    },
+    {
+      "text": "Genius unrefined resembles a flash of lightning, but wisdom is like the sun.",
+      "by": "Franz Grillparzer"
+    },
+    {
+      "text": "Being entirely honest with oneself is a good exercise.",
+      "by": "Sigmund Freud"
+    },
+    {
+      "text": "You can stand tall without standing on someone. You can be a victor without having victims.",
+      "by": "Harriet Woods"
+    },
+    {
+      "text": "What is necessary to change a person is to change his awareness of himself.",
+      "by": "Abraham Maslow"
+    },
+    {
+      "text": "A little knowledge that acts is worth infinitely more than much knowledge that is idle.",
+      "by": "Kahlil Gibran"
+    },
+    {
+      "text": "The truest wisdom is a resolute determination.",
+      "by": "Napoleon"
+    },
+    {
+      "text": "The hours of folly are measured by the clock; but of wisdom, no clock can measure.",
+      "by": "William Blake"
+    },
+    {
+      "text": "The doorstep to the temple of wisdom is a knowledge of our own ignorance.",
+      "by": "Benjamin Franklin"
+    },
+    {
+      "text": "The greater our knowledge increases the more our ignorance unfolds.",
+      "by": "John F. Kennedy"
+    },
+    {
+      "text": "The journey of a thousand miles begins with one step.",
+      "by": "Laozi"
+    },
+    {
+      "text": "Nothing is softer or more flexible than water, yet nothing can resist it.",
+      "by": "Laozi"
+    },
+    {
+      "text": "Honesty is the best policy.",
+      "by": "Benjamin Franklin"
+    },
+    {
+      "text": "He who is contented is rich.",
+      "by": "Laozi"
+    },
+    {
+      "text": "O, what a tangled web we weave when first we practice to deceive!",
+      "by": "Walter Scott"
+    },
+    {
+      "text": "Avoid having your ego so close to your position that when your position falls, your ego goes with it.",
+      "by": "Colin Powell"
+    },
+    {
+      "text": "The more you know yourself, the more you forgive yourself.",
+      "by": "Confucius"
+    },
+    {
+      "text": "Better be wise by the misfortunes of others than by your own.",
+      "by": "Aesop"
+    },
+    {
+      "text": "The pine stays green in winter... wisdom in hardship.",
+      "by": "Norman Douglas"
+    },
+    {
+      "text": "Science is organized knowledge. Wisdom is organized life.",
+      "by": "Immanuel Kant"
+    },
+    {
+      "text": "He who wishes to secure the good of others, has already secured his own.",
+      "by": "Confucius"
+    },
+    {
+      "text": "The road of excess leads to the palace of wisdom.",
+      "by": "William Blake"
+    },
+    {
+      "text": "It is easy to be brave from a safe distance.",
+      "by": "Aesop"
+    },
+    {
+      "text": "Always be a first-rate version of yourself, instead of a second-rate version of somebody else.",
+      "by": "Judy Garland"
+    },
+    {
+      "text": "These days people seek knowledge, not wisdom. Knowledge is of the past; wisdom is of the future.",
+      "by": "Vernon Cooper"
+    },
+    {
+      "text": "A ruffled mind makes a restless pillow.",
+      "by": "Charlotte Brontë"
+    },
+    {
+      "text": "Music in the soul can be heard by the universe.",
+      "by": "Laozi"
+    },
+    {
+      "text": "It's not what you look at that matters, it's what you see.",
+      "by": "Henry David Thoreau"
+    },
+    {
+      "text": "Knowledge is proud that it knows so much; wisdom is humble that it knows no more.",
+      "by": "William Cowper"
+    },
+    {
+      "text": "Be sure you put your feet in the right place, then stand firm.",
+      "by": "Abraham Lincoln"
+    },
+    {
+      "text": "Do not give your attention to what others do or fail to do; give it to what you do or fail to do.",
+      "by": "Dhammapada"
+    },
+    {
+      "text": "Short words are best and the old words when short are best of all.",
+      "by": "Winston Churchill"
+    },
+    {
+      "text": "Injuries may be forgiven, but not forgotten.",
+      "by": "Aesop"
+    },
+    {
+      "text": "Knowing is not enough; we must apply. Willing is not enough; we must do.",
+      "by": "Johann Wolfgang von Goethe"
+    },
+    {
+      "text": "You just can't beat the person who never gives up.",
+      "by": "Babe Ruth"
+    },
+    {
+      "text": "Go for it now. The future is promised to no one.",
+      "by": "Wayne Dyer"
+    },
+    {
+      "text": "A good plan violently executed now is better than a perfect plan executed next week.",
+      "by": "George S. Patton"
+    },
+    {
+      "text": "In order to succeed, we must first believe that we can.",
+      "by": "Nikos Kazantzakis"
+    },
+    {
+      "text": "Don't watch the clock; do what it does. Keep going.",
+      "by": "Sam Levenson"
+    },
+    {
+      "text": "A creative man is motivated by the desire to achieve, not by the desire to beat others.",
+      "by": "Ayn Rand"
+    },
+    {
+      "text": "Aim for the moon. If you miss, you may hit a star.",
+      "by": "W. Clement Stone"
+    },
+    {
+      "text": "Genius is one per cent inspiration, ninety-nine per cent perspiration.",
+      "by": "Thomas Edison"
+    },
+    {
+      "text": "Opportunity does not knock, it presents itself when you beat down the door.",
+      "by": "Kyle Chandler"
+    },
+    {
+      "text": "Nobody will believe in you unless you believe in yourself.",
+      "by": "Liberace"
+    },
+    {
+      "text": "When something is important enough, you do it even if the odds are not in your favor.",
+      "by": "Elon Musk"
+    },
+    {
+      "text": "Don't wait. The time will never be just right.",
+      "by": "Napoleon Hill"
+    },
+    {
+      "text": "No bird soars too high if he soars with his own wings.",
+      "by": "William Blake"
+    },
+    {
+      "text": "Things do not happen. Things are made to happen.",
+      "by": "John F. Kennedy"
+    },
+    {
+      "text": "If we all did the things we are capable of doing, we would literally astound ourselves.",
+      "by": "Thomas Edison"
+    },
+    {
+      "text": "What you do today can improve all your tomorrows.",
+      "by": "Ralph Marston"
+    },
+    {
+      "text": "Never give up, for that is just the place and time that the tide will turn.",
+      "by": "Harriet Beecher Stowe"
+    },
+    {
+      "text": "Problems are not stop signs, they are guidelines.",
+      "by": "Robert Schuller"
+    },
+    {
+      "text": "Effort only fully releases its reward after a person refuses to quit.",
+      "by": "Napoleon Hill"
+    },
+    {
+      "text": "If you fell down yesterday, stand up today.",
+      "by": "H. G. Wells"
+    },
+    {
+      "text": "The most effective way to do it, is to do it.",
+      "by": "Amelia Earhart"
+    },
+    {
+      "text": "Never complain and never explain.",
+      "by": "Benjamin Disraeli"
+    },
+    {
+      "text": "Everything comes to him who hustles while he waits.",
+      "by": "Thomas Edison"
+    },
+    {
+      "text": "Follow your instincts. That is where true wisdom manifests itself.",
+      "by": "Oprah Winfrey"
+    },
+    {
+      "text": "The greatest minds are capable of the greatest vices as well as of the greatest virtues.",
+      "by": "René Descartes"
+    },
+    {
+      "text": "To be great is to be misunderstood.",
+      "by": "Ralph Waldo Emerson"
+    },
+    {
+      "text": "The only way to have a friend is to be one.",
+      "by": "Ralph Waldo Emerson"
+    },
+    {
+      "text": "The more man meditates upon good thoughts, the better will be his world and the world at large.",
+      "by": "Confucius"
+    },
+    {
+      "text": "If you wish to be a writer, write.",
+      "by": "Epictetus"
+    },
+    {
+      "text": "A friend is what the heart needs all the time.",
+      "by": "Henry van Dyke Jr."
+    },
+    {
+      "text": "Friendship without self-interest is one of the rare and beautiful things of life.",
+      "by": "James F. Byrnes"
+    },
+    {
+      "text": "All our dreams can come true, if we have the courage to pursue them.",
+      "by": "Walt Disney"
+    },
+    {
+      "text": "Difficulties increase the nearer we get to the goal.",
+      "by": "Johann Wolfgang von Goethe"
+    },
+    {
+      "text": "The best argument against democracy is a five-minute conversation with the average voter.",
+      "by": "Winston Churchill"
+    },
+    {
+      "text": "Life is so constructed that an event does not, cannot, will not, match the expectation.",
+      "by": "Charlotte Brontë"
+    },
+    {
+      "text": "We know what we are but know not what we may be.",
+      "by": "William Shakespeare"
+    },
+    {
+      "text": "Self-trust is the first secret of success.",
+      "by": "Ralph Waldo Emerson"
+    },
+    {
+      "text": "Everything that happens as it should, and if you observe carefully, you will find this to be so.",
+      "by": "Marcus Aurelius"
+    },
+    {
+      "text": "It is no use saying, 'We are doing our best.' You have got to succeed in doing what is necessary.",
+      "by": "Winston Churchill"
+    },
+    {
+      "text": "Practice yourself, for heaven's sake in little things, and then proceed to greater.",
+      "by": "Epictetus"
+    },
+    {
+      "text": "Very little is needed to make a happy life; it is all within yourself, in your way of thinking.",
+      "by": "Marcus Aurelius"
+    },
+    {
+      "text": "A man is not old as long as he is seeking something.",
+      "by": "Edmond Rostand"
+    },
+    {
+      "text": "To avoid criticism, do nothing, say nothing, be nothing.",
+      "by": "Elbert Hubbard"
+    },
+    {
+      "text": "You can't put a limit on anything. The more you dream, the farther you get.",
+      "by": "Michael Phelps"
+    },
+    {
+      "text": "Friendship is a very taxing and arduous form of leisure activity.",
+      "by": "Mortimer J. Adler"
+    },
+    {
+      "text": "Nothing but heaven itself is better than a friend who is really a friend.",
+      "by": "Plautus"
+    },
+    {
+      "text": "One of the advantages of being disorderly is that one is constantly making exciting discoveries.",
+      "by": "A. A. Milne"
+    },
+    {
+      "text": "The gambling known as business looks with austere disfavor upon the business known as gambling.",
+      "by": "Ambrose Bierce"
+    },
+    {
+      "text": "Unless one is able to live fully in the present, the future is a hoax.",
+      "by": "Alan Watts"
+    },
+    {
+      "text": "Friendship is the marriage of the soul, and this marriage is liable to divorce.",
+      "by": "Voltaire"
+    },
+    {
+      "text": "Everything we hear is an opinion, not a fact. Everything we see is a perspective, not the truth.",
+      "by": "Marcus Aurelius"
+    },
+    {
+      "text": "The most beautiful things in the world cannot be seen or even touched. They must be felt with the heart.",
+      "by": "Helen Keller"
+    },
+    {
+      "text": "Friendship often ends in love, but love in friendship - never.",
+      "by": "Albert Camus"
+    },
+    {
+      "text": "Winners never quit and quitters never win.",
+      "by": "Vince Lombardi"
+    },
+    {
+      "text": "If you have knowledge, let others light their candles in it.",
+      "by": "Margaret Fuller"
+    },
+    {
+      "text": "Your mind will answer most questions if you learn to relax and wait for the answer.",
+      "by": "William Burroughs"
+    },
+    {
+      "text": "But at any rate, the point is that God is what nobody admits to being, and everybody really is.",
+      "by": "Alan Watts"
+    },
+    {
+      "text": "Do what you can. Want what you have. Be who you are.",
+      "by": "Forrest Church"
+    },
+    {
+      "text": "Tragedy is a tool for the living to gain wisdom, not a guide by which to live.",
+      "by": "Robert F. Kennedy"
+    },
+    {
+      "text": "Share your smile with the world. It's a symbol of friendship and peace.",
+      "by": "Christie Brinkley"
+    },
+    {
+      "text": "We read the world wrong and say that it deceives us.",
+      "by": "Rabindranath Tagore"
+    },
+    {
+      "text": "Courage is not the absence of fear, but simply moving on with dignity despite that fear.",
+      "by": "Pat Riley"
+    },
+    {
+      "text": "We can do no great things, only small things with great love.",
+      "by": "Mother Teresa"
+    },
+    {
+      "text": "Friendship is an arrangement by which we undertake to exchange small favors for big ones.",
+      "by": "Montesquieu"
+    },
+    {
+      "text": "Think like a man of action; act like a man of thought.",
+      "by": "Henri Bergson"
+    },
+    {
+      "text": "Be faithful in small things because it is in them that your strength lies.",
+      "by": "Mother Teresa"
+    },
+    {
+      "text": "It's just a job. Grass grows, birds fly, waves pound the sand. I beat people up.",
+      "by": "Muhammad Ali"
+    },
+    {
+      "text": "It's easier to resist at the beginning than at the end.",
+      "by": "Leonardo da Vinci"
+    },
+    {
+      "text": "Decision is a risk rooted in the courage of being free.",
+      "by": "Paul Tillich"
+    },
+    {
+      "text": "Bad things are not the worst things that can happen to us. Nothing is the worst thing that can happen to us!",
+      "by": "Richard Bach"
+    },
+    {
+      "text": "Once a new technology rolls over you, if you're not part of the steamroller, you're part of the road.",
+      "by": "Stewart Brand"
+    },
+    {
+      "text": "There are no strangers here; Only friends you haven't yet met.",
+      "by": "William Butler Yeats"
+    },
+    {
+      "text": "Happiness mainly comes from our own attitude, rather than from external factors.",
+      "by": "Dalai Lama"
+    },
+    {
+      "text": "There is nothing happens to any person but what was in his power to go through with.",
+      "by": "Marcus Aurelius"
+    },
+    {
+      "text": "Love all, trust a few, do wrong to none.",
+      "by": "William Shakespeare"
+    },
+    {
+      "text": "The sum of wisdom is that time is never lost that is devoted to work.",
+      "by": "Ralph Waldo Emerson"
+    }
+  ]
 }

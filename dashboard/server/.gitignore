@@ -4,3 +4,8 @@ photos/
 *.db-wal
 *.db-shm
 *.bak
+
+# Resized photo copies (rebuilt automatically)
+/data/thumbs/
+# Frame diagnostics log (frame-log.js)
+/data/logs/

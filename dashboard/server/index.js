@@ -13,7 +13,8 @@ import { buildState, ymd, haItems, isSecure, needsApproval, photoKey, linkKey, p
 import * as GP from './google-photos.js';
 import * as ST from './storage.js';
 import * as BOARD from './board/index.js';
-import os from 'node:os';
+import * as T from './thumbs.js';
+import { createLog, entryOf } from './frame-log.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(HERE, '..', 'dist');
@@ -294,12 +295,23 @@ function checkin(id, req, name) {
 }
 
 // ------------------------------------------------------------------ routes
+const FRAME_LOG = createLog(path.join(HERE, 'data', 'logs', 'frames.jsonl'));
 async function api(req, res, url) {
   const parts = url.pathname.split('/').filter(Boolean).slice(1); // after "api"
   const M = req.method;
-  const body = M === 'GET' || M === 'HEAD' ? {} : await readBody(req, M === 'POST' && parts[0] === 'photos' && parts[1] === 'sync' ? 1e6 : 15e6); // sync: ids of the tiles on screen, 1 MB is plenty
+  const body = M === 'GET' || M === 'HEAD' ? {} : await readBody(req, M === 'POST' && parts[0] === 'photos' && parts[1] === 'sync' ? 1e6 : M === 'POST' && parts[0] === 'frame-log' ? 16e3 : 15e6); // sync: ids of the tiles on screen, 1 MB is plenty; frame-log: one small event
   const ok = (topic, extra) => { if (topic) broadcast(topic); send(res, 200, { ok: true, ...extra }); };
 
+  // --- frame diagnostics (frame-log.js): the page and the kiosk app POST events; GET ?device=&since=&limit= reads them
+  if (parts[0] === 'frame-log' && !parts[1]) {
+    if (M === 'POST') {
+      const e = entryOf(body || {}, String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim());
+      if (!e) throw new HttpError(400, 'Bad kind');
+      FRAME_LOG.append(e);
+      return send(res, 200, { ok: true });
+    }
+    if (M === 'GET') return send(res, 200, { lines: FRAME_LOG.read({ device: url.searchParams.get('device') || '', since: url.searchParams.get('since'), limit: url.searchParams.get('limit') }) });
+  }
   if (M === 'GET' && parts[0] === 'state') {
     const st = buildState();
     const id = url.searchParams.get('device');
@@ -827,27 +839,24 @@ function serveFile(res, file) {
   res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': file.includes('/assets/') ? 'max-age=31536000, immutable' : 'no-cache' });
   fs.createReadStream(file).pipe(res);
 }
-const THUMBS = path.join(os.tmpdir(), 'pf-thumbs');
-let sharpLib;
-function serveThumb(res, name) {
-  const src = ST.fileOf(name), dst = path.join(THUMBS, path.basename(name).replace(/\.\w+$/, '') + '.jpg');
-  const send = (f) => { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'max-age=86400' }); fs.createReadStream(f).pipe(res); };
+// Resized copies (admin 320px thumbs + the frame's slideshow sizes) live in server/data/thumbs (thumbs.js).
+function sendJpeg(res, f) { res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'image/jpeg', 'Cache-Control': 'max-age=86400' }); fs.createReadStream(f).pipe(res); }
+function serveCopy(res, name, s) {
+  const src = ST.fileOf(name);
   if (!fs.existsSync(src)) { res.writeHead(404); return res.end(); }
-  if (fs.existsSync(dst) && fs.statSync(dst).mtimeMs >= fs.statSync(src).mtimeMs) return send(dst);
-  (sharpLib === undefined ? import('sharp').then((m) => (sharpLib = m.default), () => (sharpLib = null)) : Promise.resolve(sharpLib))
-    .then((sharp) => {
-      if (!sharp) return send(src);
-      fs.mkdirSync(THUMBS, { recursive: true });
-      return sharp(src).rotate().resize(320, 320, { fit: 'cover' }).jpeg({ quality: 72 }).toFile(dst + '.tmp').then(() => { fs.renameSync(dst + '.tmp', dst); send(dst); });
-    }).catch(() => send(src));
+  if (!s) return sendJpeg(res, src);
+  T.ensure(name, s).then((f) => sendJpeg(res, f || src), () => sendJpeg(res, src));
 }
 function serveStatic(req, res, url) {
   if (url.pathname === '/admin' || url.pathname === '/admin/') return serveFile(res, path.join(HERE, 'admin.html'));
-  // Admin grid thumbnails: 320px JPEGs cached outside the photo folder (falls back to the full file).
+  // Admin grid thumbnails: 320px JPEGs cached in server/data/thumbs (falls back to the full file).
   const th = url.pathname.match(/^\/photos\/thumb\/([\w.-]+)$/);
-  if (th) return serveThumb(res, th[1]);
+  if (th) { T.track(res); return serveCopy(res, th[1], T.thumbSpec); }
   if (url.pathname.startsWith('/photos/')) {
-    const f = ST.fileOf(decodeURIComponent(url.pathname));
+    T.track(res); // the background thumb worker waits while photos are being served
+    const name = decodeURIComponent(url.pathname);
+    if (url.searchParams.get('w') && url.searchParams.get('h')) return serveCopy(res, name, T.snap(url.searchParams.get('w'), url.searchParams.get('h')));
+    const f = ST.fileOf(name);
     if (fs.existsSync(f)) { res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'image/jpeg', 'Cache-Control': 'max-age=86400' }); return fs.createReadStream(f).pipe(res); }
     res.writeHead(404); return res.end();
   }
@@ -891,4 +900,5 @@ server.listen(PORT, '0.0.0.0', () => {
   ST.startStorage((t) => reqCtx.exit(() => broadcast(t)));
   GP.startGoogle((t) => reqCtx.exit(() => broadcast(t))); // background album work isn’t any tab’s own write
   BOARD.start({ send, requirePin, HttpError, broadcast });
+  setTimeout(() => T.backfill('server start'), 15e3);
 });

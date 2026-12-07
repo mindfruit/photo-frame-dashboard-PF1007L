@@ -7,6 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { all, get, run, getSetting, setSetting } from './db.js';
 import * as ST from './storage.js';
+import * as T from './thumbs.js';
 
 const PICKER = process.env.GP_PICKER_BASE || 'https://photospicker.googleapis.com/v1';
 const TOKEN_URL = process.env.GP_TOKEN_URL || 'https://oauth2.googleapis.com/token';
@@ -52,13 +53,14 @@ export function storePhoto(buf, row, src) {
   const k = Object.keys(cols);
   const ins = run('INSERT OR IGNORE INTO photos (' + k.join(', ') + ') VALUES (' + k.map(() => '?').join(', ') + ')', ...k.map((c) => cols[c]));
   if (!ins.changes) { // another photos row already owns (source, ext_id): link to it
-    fs.rmSync(P(file), { force: true });
+    fs.rmSync(P(file), { force: true }); T.remove(file);
     const o = get('SELECT id FROM photos WHERE source = ? AND ext_id = ?', src.source, src.ext_id);
     if (!o) return null;
     link(o.id, src.source, src.source_id, src.ext_id); return { id: o.id, dup: true };
   }
   const id = Number(ins.lastInsertRowid);
   link(id, src.source, src.source_id, src.ext_id);
+  T.ingest(file, cols.orient); // frame sizes + admin thumb, made in the background
   return { id, dup: false };
 }
 // Delete photos that no source holds any more (file + row). Returns how many.
@@ -66,7 +68,7 @@ export function dropOrphans() {
   if (ST.paused() || !ST.check()) return 0; // folder unavailable: leave rows/files alone, a later call cleans up
   let n = 0;
   for (const p of all('SELECT id, file FROM photos WHERE id NOT IN (SELECT photo_id FROM photo_links)')) {
-    fs.rmSync(P(p.file), { force: true });
+    fs.rmSync(P(p.file), { force: true }); T.remove(p.file); // the original is gone: its resized copies go with it
     run('DELETE FROM photos WHERE id = ?', p.id); n++;
   }
   if (n) ST.dirty();
@@ -186,6 +188,7 @@ async function downloadPicked(id) {
     picker.status = 'done'; picker.at = new Date().toISOString();
   } catch (e) { picker.status = 'error'; picker.error = e.message; }
   gapi('DELETE', '/sessions/' + id).catch(() => {});
+  T.backfill('picker import');
   notify('photos');
 }
 
@@ -422,7 +425,7 @@ export async function checkAlbum(id) {
   } catch (e) {
     console.log('[album #' + id + '] error:', e.message || e);
     run('UPDATE google_albums SET last_checked = ?, last_error = ?, last_warning = ? WHERE id = ?', new Date().toISOString(), String(e.message || e).slice(0, 300), 'Check failed, so nothing was removed from the frame.', id);
-  } finally { running.delete(id); progress.delete(id); notify('photos'); }
+  } finally { running.delete(id); progress.delete(id); T.backfill('album #' + id); notify('photos'); }
   return added;
 }
 // A photo deleted on its own: remember every source's id (and its hash) so it isn't downloaded again from anywhere.

@@ -5,9 +5,12 @@
 
   // Local-only: pictures always come from our own server (a /photos/... path). There are no demo pictures any more
   // (they used to be fetched from a remote image host); anything else is '' and gets no <img>.
-  function img(seed) {
+  function img(seed, w, h) {
     seed = String(seed || '');
-    return seed.charAt(0) === '/' && seed.charAt(1) !== '/' ? seed : '';
+    if (seed.charAt(0) !== '/' || seed.charAt(1) === '/') return '';
+    w = Math.round(+w); h = Math.round(+h);
+    if (w > 0 && h > 0) seed += '?w=' + w + '&h=' + h;
+    return seed;
   }
   App.img = img;
 

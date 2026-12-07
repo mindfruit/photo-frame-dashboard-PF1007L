@@ -4,8 +4,12 @@
   var D = window.DATA;
 
   function src(p, big) {
-    var w = p.o === 'p' ? 800 : 1600, h = p.o === 'p' ? 1200 : 1000;
-    if (!big) { w = Math.round(w / 2); h = Math.round(h / 2); }
+    var w, h;
+    if (big === 'blur') { w = 64; h = p.o === 'p' ? 96 : 40; }
+    else {
+      w = p.o === 'p' ? 800 : 1600; h = p.o === 'p' ? 1200 : 1000;
+      if (!big) { w = Math.round(w / 2); h = Math.round(h / 2); }
+    }
     return App.img(p.seed, w, h);
   }
   App.photoSrc = src;
@@ -83,7 +87,7 @@
     cover: function (ps, o) {
       var p = ps[0];
       if (p.o === 'p') {
-        return '<div class="slide slide--fit"><img class="blurfill" src="' + src(p) + '" alt=""><img class="fitimg" src="' + src(p, true) + '" alt="">' + (o.captions ? caption(ps) : '') + '</div>';
+        return '<div class="slide slide--fit"><img class="blurfill" src="' + src(p, 'blur') + '" alt=""><img class="fitimg" src="' + src(p, true) + '" alt="">' + (o.captions ? caption(ps) : '') + '</div>';
       }
       return '<div class="slide slide--cover">' + kb(p) + (o.captions ? caption(ps) : '') + '</div>';
     },
@@ -95,7 +99,7 @@
     },
     polaroid: function (ps) {
       var p = ps[0], m = App.photoMeta(p), rot = (Math.random() * 5 - 2.5).toFixed(1);
-      return '<div class="slide slide--polaroid"><img class="blurfill" src="' + src(p) + '" alt="">' +
+      return '<div class="slide slide--polaroid"><img class="blurfill" src="' + src(p, 'blur') + '" alt="">' +
         '<figure class="polaroid polaroid--' + p.o + '" style="transform:rotate(' + rot + 'deg)"><div class="polaroid-img"><img src="' + src(p, true) + '" alt=""></div>' +
         '<figcaption class="serif"><i>' + App.esc(join([m.place, m.monthYear], ', ')) + '</i></figcaption></figure></div>';
     },
@@ -273,5 +277,13 @@
     this.timer = setInterval(function () { self.next(); }, this.o.interval);
   };
   S.start = function () { this.wanted = true; if (!this.current) this.next(); else this.restart(); };
-  S.stop = function () { this.wanted = false; clearInterval(this.timer); this.timer = null; };
+  S.stop = function () {
+    this.wanted = false;
+    clearInterval(this.timer);
+    this.timer = null;
+    var imgs = this.el.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) imgs[i].src = '';
+    this.el.innerHTML = '';
+    this.current = null;
+  };
 })();

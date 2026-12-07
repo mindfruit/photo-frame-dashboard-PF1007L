@@ -53,6 +53,7 @@ public class MainActivity extends Activity {
   static final long RETRY_MS = 5000;
   static final float EXIT_SLOP_PX = 60;
   static final long PIN_REFRESH_MS = 5 * 60 * 1000;
+  static final long MEM_MS = 5 * 60 * 1000;
 
   private WebView web;
   private final Handler handler = new Handler(Looper.getMainLooper());
@@ -79,6 +80,17 @@ public class MainActivity extends Activity {
   };
 
   private AlertDialog pinDialog;
+  private FrameLog log;
+
+  /** Memory snapshot for the frame log: first one a minute after start, then every 5 min. */
+  private final Runnable memTick = new Runnable() {
+    @Override
+    public void run() {
+      log.mem();
+      handler.removeCallbacks(this);
+      handler.postDelayed(this, MEM_MS);
+    }
+  };
 
   /** Two-finger hold: ask for the kiosk PIN first when one is set (or cached), else open the menu. */
   private final Runnable onHold = new Runnable() {
@@ -111,6 +123,13 @@ public class MainActivity extends Activity {
   @Override
   protected void onCreate(Bundle state) {
     super.onCreate(state);
+    log = new FrameLog(this);
+    log.installCrashHandler();
+    String startUrl = getIntent().getDataString();
+    if (startUrl != null) saveUrl(startUrl);
+    else log.target(originOf(savedUrl()), deviceId());
+    log.appStart(); // also sends what the last run left queued (its crash, offline events)
+    handler.postDelayed(memTick, 60 * 1000);
     applyDebugFlag(getIntent());
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
         | WindowManager.LayoutParams.FLAG_FULLSCREEN);
@@ -140,8 +159,6 @@ public class MainActivity extends Activity {
     });
     setContentView(web);
 
-    String url = getIntent().getDataString();
-    if (url != null) saveUrl(url);
     web.loadUrl(savedUrl());
     handler.post(refreshPin); // fetch now (cached id/URL), then every 5 min
   }
@@ -150,13 +167,33 @@ public class MainActivity extends Activity {
   protected void onResume() {
     super.onResume();
     NavigationService.setDashboardVisible(true);
+    log.state("resumed");
   }
 
   @Override
   protected void onPause() {
     cancelExit();
     NavigationService.setDashboardVisible(false);
+    log.state("paused");
     super.onPause();
+  }
+
+  @Override
+  protected void onStop() {
+    log.state("stopped");
+    super.onStop();
+  }
+
+  @Override
+  public void onTrimMemory(int level) {
+    super.onTrimMemory(level);
+    log.trim(level);
+  }
+
+  @Override
+  public void onLowMemory() {
+    super.onLowMemory();
+    log.trim("low");
   }
 
   @Override
@@ -178,7 +215,19 @@ public class MainActivity extends Activity {
   /** The last URL sent by intent or typed in the controls; survives reboots. */
   private String savedUrl() { return prefs().getString("url", DEFAULT_URL); }
 
-  private void saveUrl(String url) { prefs().edit().putString("url", url).apply(); }
+  private void saveUrl(String url) {
+    prefs().edit().putString("url", url).apply();
+    if (log != null) log.target(originOf(url), deviceId());
+  }
+
+  /** scheme://host:port of the dashboard URL (the frame log and kiosk config go to the same server), or null. */
+  private static String originOf(String url) {
+    try {
+      Uri u = Uri.parse(url);
+      if (u.getScheme() == null || u.getAuthority() == null) return null;
+      return u.getScheme() + "://" + u.getAuthority();
+    } catch (Exception e) { return null; }
+  }
 
   private void editUrl() {
     final EditText field = new EditText(this);
@@ -221,6 +270,7 @@ public class MainActivity extends Activity {
             if (!id.matches("[\\w.-]{1,64}")) return;
             if (!id.equals(prefs().getString("device", null))) {
               prefs().edit().putString("device", id).apply();
+              log.target(originOf(savedUrl()), deviceId());
               fetchKioskConfig();
             }
           }
@@ -403,6 +453,7 @@ public class MainActivity extends Activity {
     handler.removeCallbacksAndMessages(null);
     if (pinDialog != null) pinDialog.dismiss();
     if (web != null) web.destroy();
+    log.cleanExit(); // a run that ends without this was killed (out of memory, crash, force stop)
     super.onDestroy();
   }
 

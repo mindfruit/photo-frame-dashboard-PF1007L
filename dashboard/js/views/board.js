@@ -257,7 +257,12 @@ import { hintShouldShow, hintDone } from './board-hint.js';
   }
 
   // Timer scheduler: create/destroy flap halves; optional pool cap for every pattern.
-  var Vpending = 0, waveAt = 0, pumpT = null;
+  var Vpending = 0, waveAt = 0, pumpT = null, schedT = [];
+  function clearSched() {
+    for (var i = 0; i < schedT.length; i++) clearTimeout(schedT[i]);
+    schedT.length = 0;
+    Vpending = 0;
+  }
   V.running = 0;
 
   function timerFlip(i) {
@@ -291,12 +296,15 @@ import { hintShouldShow, hintDone } from './board-hint.js';
   }
   function timerSchedule(i, delay) {
     Vpending++;
-    setTimeout(function () {
+    var tid = setTimeout(function () {
+      var k = schedT.indexOf(tid);
+      if (k >= 0) schedT.splice(k, 1);
       Vpending--;
       if (!animOn()) { if (!V.busy[i]) setCell(i, V.want[i]); timerFinish(); return; }
       if (!V.busy[i] && V.want[i] !== V.shown[i]) timerFlip(i);
       else timerFinish();
     }, delay);
+    schedT.push(tid);
   }
   function timerPumpRows() {
     if (!V.cols) { V.queue.length = 0; timerFinish(); return; }
@@ -390,7 +398,7 @@ import { hintShouldShow, hintDone } from './board-hint.js';
     paintStyle();
     flipStyle();
     var cardKey = p.card && p.card.key;
-    if (V.running || Vpending) { V.queue.length = 0; Vpending = 0; }
+    if (V.running || Vpending) { V.queue.length = 0; clearSched(); }
     var anim = animOn(), queued = [];
     for (var r = 0, i = 0; r < p.rows; r++) for (var c = 0; c < p.cols; c++, i++) {
       var s = sig(p.cells[r] && p.cells[r][c]);
@@ -506,7 +514,7 @@ import { hintShouldShow, hintDone } from './board-hint.js';
     // app.js idle: the Flipboard never goes back to Today / the slideshow, and in quiet hours it stays (dimmed) unless
     // the screen's "Flipboard is the night screen" is off (then the night clock takes over as before)
     stay: function () { return !!(V.p && V.p.enabled && !(V.p.quiet && !V.p.night)); },
-    hide: function () { setFull(false); setNight(false); V.hinted = false; V.queue.length = 0; Vpending = 0; for (var j = 0; j < V.want.length; j++) if (!V.busy[j] && V.want[j] !== V.shown[j]) setCell(j, V.want[j]); }
+    hide: function () { setFull(false); setNight(false); V.hinted = false; V.queue.length = 0; clearSched(); for (var j = 0; j < V.want.length; j++) if (!V.busy[j] && V.want[j] !== V.shown[j]) setCell(j, V.want[j]); }
   });
   App.board = { can3d: CAN3D, state: V, gesture: G };
 })();
