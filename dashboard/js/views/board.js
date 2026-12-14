@@ -9,6 +9,23 @@ import { hintShouldShow, hintDone } from './board-hint.js';
 (function () {
   'use strict';
   var D = window.DATA;
+
+  // Our screen brings its own rail button (hidden until a screen enables the Flipboard, see device.js) and view section,
+  // so upstream's index.html stays untouched.
+  (function mount() {
+    var rail = document.getElementById('rail'), clock = document.getElementById('railClock'), banners = document.getElementById('banners');
+    if (rail && !rail.querySelector('[data-go="board"]')) {
+      var b = document.createElement('button');
+      b.className = 'rail-item'; b.dataset.go = 'board'; b.hidden = true;
+      b.innerHTML = '<svg class="i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 12h20M7.5 5v14M12 5v14M16.5 5v14"/></svg><span>Flipboard</span>';
+      rail.insertBefore(b, clock);
+    }
+    if (banners && !document.getElementById('view-board')) {
+      var sec = document.createElement('section');
+      sec.className = 'view view--bleed'; sec.id = 'view-board'; sec.dataset.view = 'board';
+      banners.parentNode.insertBefore(sec, banners);
+    }
+  })();
   var GLYPH = { 0: '' }, A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', P = { 37: '!', 38: '@', 39: '#', 40: '$', 41: '(', 42: ')', 44: '-', 46: '+', 47: '&', 48: '=', 49: ';', 50: ':', 52: "'", 53: '"', 54: '%', 55: ',', 56: '.', 59: '/', 60: '?', 62: '°' };
   for (var i = 0; i < 26; i++) GLYPH[i + 1] = A.charAt(i);
   for (i = 1; i <= 9; i++) GLYPH[26 + i] = String(i);
