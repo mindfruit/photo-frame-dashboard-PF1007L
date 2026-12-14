@@ -1,6 +1,6 @@
 /* Our stylesheet entry, added after upstream's stylesheets (mindfruit/vite.config.js). */
-@import '../../css/fonts.css';
-@import '../../css/views/person.css';
-@import '../../css/views/board.css';
-@import '../../css/themes/paper.css';
-@import '../../css/night.css';
+@import './fonts.css';
+@import './views/person.css';
+@import './views/board.css';
+@import './themes/paper.css';
+@import './night.css';

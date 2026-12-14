@@ -44,7 +44,7 @@ import { hintShouldShow, hintDone } from './board-hint.js';
   })();
   // Which built bundle this frame runs (dist/assets/index-<hash>.js), so the server/admin can tell if a frame has reloaded.
   var UI = (function () { var x = document.querySelector('script[src*="/assets/index-"]'); var m = x && /index-([\w-]+)\.js/.exec(x.src); return m ? m[1] : 'dev'; })();
-  var CAP = { solari: 0.7109, modern: 0.70, tall: 0.81 }; // cap height / em of public/fonts/flap-*.woff2
+  var CAP = { solari: 0.7109, modern: 0.70, tall: 0.81 }; // cap height / em of mindfruit/css/fonts/flap-*.woff2
   var sig = function (c) { return c ? c.code + ':' + (c.fg || '') : '0:'; };
 
   // ------------------------------------------------------------ colours + size (one generated stylesheet)

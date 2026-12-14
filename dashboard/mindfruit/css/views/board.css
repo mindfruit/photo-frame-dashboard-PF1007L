@@ -10,9 +10,9 @@
 .bc { display: inline-block; position: relative; vertical-align: top; -webkit-perspective: 500px; perspective: 500px;
   font-family: 'flap-solari', 'Roboto Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif; font-weight: 700; }
 /* Flap fonts: bundled (public/fonts, OFL, see the OFL-*.txt there), subset to the board's characters, never fetched remotely. */
-@font-face { font-family: 'flap-solari'; src: url(/fonts/flap-solari.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: block; }
-@font-face { font-family: 'flap-modern'; src: url(/fonts/flap-modern.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: block; }
-@font-face { font-family: 'flap-tall'; src: url(/fonts/flap-tall.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: 'flap-solari'; src: url(../fonts/flap-solari.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: 'flap-modern'; src: url(../fonts/flap-modern.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: 'flap-tall'; src: url(../fonts/flap-tall.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: block; }
 .bd.font-modern .bc { font-family: 'flap-modern', 'Barlow Condensed', 'Arial Narrow', sans-serif; }
 .bd.font-tall .bc { font-family: 'flap-tall', 'Oswald', 'Arial Narrow', sans-serif; }
 .bh { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; display: block; }

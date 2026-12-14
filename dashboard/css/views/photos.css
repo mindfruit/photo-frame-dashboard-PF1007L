@@ -74,12 +74,12 @@
 .fr--torn { padding: 20px; background: linear-gradient(var(--mat, #F7CF4D), var(--mat, #F7CF4D)) 14px 14px / calc(100% - 28px) calc(100% - 28px) no-repeat; }
 .fr--torn::before, .fr--torn::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 /* seam-free 9-slice: the mat's own background is inset 14px; ::before is only the torn rim (no `fill`), ::after its shadow */
-.fr--torn::before { z-index: -1; background: var(--mat, #F7CF4D); -webkit-mask-box-image: url(../paper/tear-a.png) 24 / 24px round; }
-.fr--torn::after { z-index: -2; background: rgba(43, 33, 24, .18); transform: translate(3px, 4px); -webkit-mask-box-image: url(../paper/tear-a-rim.png) 24 / 24px round; }
-.fr--t2::before { -webkit-mask-box-image: url(../paper/tear-b.png) 24 / 24px round; }
-.fr--t2::after { -webkit-mask-box-image: url(../paper/tear-b-rim.png) 24 / 24px round; }
-.fr--t3::before { -webkit-mask-box-image: url(../paper/tear-c.png) 24 / 24px round; }
-.fr--t3::after { -webkit-mask-box-image: url(../paper/tear-c-rim.png) 24 / 24px round; }
+.fr--torn::before { z-index: -1; background: var(--mat, #F7CF4D); -webkit-mask-box-image: url(../../mindfruit/css/paper/tear-a.png) 24 / 24px round; }
+.fr--torn::after { z-index: -2; background: rgba(43, 33, 24, .18); transform: translate(3px, 4px); -webkit-mask-box-image: url(../../mindfruit/css/paper/tear-a-rim.png) 24 / 24px round; }
+.fr--t2::before { -webkit-mask-box-image: url(../../mindfruit/css/paper/tear-b.png) 24 / 24px round; }
+.fr--t2::after { -webkit-mask-box-image: url(../../mindfruit/css/paper/tear-b-rim.png) 24 / 24px round; }
+.fr--t3::before { -webkit-mask-box-image: url(../../mindfruit/css/paper/tear-c.png) 24 / 24px round; }
+.fr--t3::after { -webkit-mask-box-image: url(../../mindfruit/css/paper/tear-c-rim.png) 24 / 24px round; }
 .slide .fr--torn img { max-height: 696px; }
 .slide .fr--torn.fr--cap img { max-height: 660px; }
 .fr--torn .fr-cap { height: 36px; line-height: 36px; padding-top: 4px; font-size: 20px; }
