@@ -29,6 +29,8 @@ window.DATA = (function () {
   // ---------------------------------------------------------------- AI agent usage (CodexBar-style)
   // left = minutes until the window resets; win = window length in minutes (for pace)
   var H5 = 300, DAY = 1440, WEEK = 10080, MONTH = 43200;
+  // upstream's Today view expects a garage device: a home without one reads as closed (no view shows it as a tile)
+  var NO_GARAGE = { id: '_no-garage', type: 'garage', name: 'Garage', state: 'closed' };
   var agents = [
     {
       id: 'claude', name: 'Claude', plan: 'Max 20×', color: '#D97757', rgb: '217 119 87', status: 'ok',
@@ -84,7 +86,7 @@ window.DATA = (function () {
     ],
     chores: [], stars: {}, pendingStars: {}, week: {}, rewards: [], countdowns: [], pendingApprovals: 0,
     stores: [], catOrder: { all: CATS }, groceries: [], catalog: catalog, usuals: [],
-    rooms: [], devices: [], cameras: [], scenes: [], connected: false, ha: [], haGroups: [], homeEnabled: false,
+    rooms: [], devices: [NO_GARAGE], cameras: [], scenes: [], connected: false, ha: [], haGroups: [], homeEnabled: false,
     rewardRequests: [], approvalRequired: false, notes: [], icons: [], learning: null, family: { id: 'family', name: 'Family', color: '#111111', rgb: '17 17 17', ink: '#FFFFFF', stars: 0, goal: 0, title: '', emoji: '🏆' },
     climate: { current: '–', set: '–', mode: 'off', humidity: '–', outside: '–' },
     media: { room: 'No', title: 'Nothing playing', artist: '', playing: false, volume: 0, seed: 'speaker' },
@@ -147,6 +149,7 @@ window.DATA = (function () {
       D.family = Object.assign({ id: 'family', name: 'Family', color: '#111111', rgb: '17 17 17', ink: '#FFFFFF' }, D.family);
       // real state: only server-reported agents (mock cards stay for the offline/demo fallback only)
       D.agents = Array.isArray(s.agents) ? s.agents : [];
+      if (!D.devices.some(function (d) { return d.type === 'garage'; })) D.devices.push(NO_GARAGE);
       D.loaded = true; D.online = true;
       if (window.App && App.emit) { App.emit('data'); if (App.rerender) App.rerender(); }
     }).catch(function (e) {
