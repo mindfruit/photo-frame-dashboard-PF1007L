@@ -60,7 +60,7 @@ Example: `curl -H 'X-PIN: 1234' -H 'Content-Type: application/json' -d '{"name":
 
 ## Hosting / moving to another machine
 
-Short version: production is `npm run build` then `node server/index.js` on **:3030** (no Vite,
+Short version: production is `npm run build` then `node mindfruit/server/index.js` on **:3030** (no Vite,
 no Docker). Copy `data.db` (checkpointed), `.env`, and the photos folder; use a LaunchAgent for
 auto-start.
 
@@ -72,7 +72,7 @@ repo root README.
 ```sh
 cd dashboard
 npm ci && npm rebuild better-sqlite3 && npm run build
-PORT=3030 node server/index.js
+PORT=3030 node mindfruit/server/index.js
 ```
 
 Migrate helper: [`../scripts/migrate-host.sh`](../scripts/migrate-host.sh).

@@ -6,7 +6,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { fileURLToPath } from 'node:url';
 import { all, get, run, getSetting, setSetting } from './db.js';
 import { cache, start, fetchWeather, fetchCalendars, fetchHA, geocode, callHA } from './fetchers.js';
 import { buildState, ymd, haItems, isSecure, needsApproval, photoKey, linkKey, photoKeys } from './state.js';
@@ -16,13 +15,12 @@ import * as BOARD from './board/index.js';
 import * as T from './thumbs.js';
 import { createLog, entryOf } from './frame-log.js';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const DIST = path.join(HERE, '..', 'dist');
+import { HERE, DATA, DIST } from './paths.js';
 // Photo files live in ST.dir() (env PHOTOS_DIR > admin setting > server/photos); see storage.js.
 
 // ------------------------------------------------------------------ .env (optional)
 // CAL_<NAME>=<secret iCal URL> lines are imported into the calendars table once.
-const envFile = path.join(HERE, '.env');
+const envFile = path.join(DATA, '.env');
 if (fs.existsSync(envFile)) {
   for (const line of fs.readFileSync(envFile, 'utf8').split(/\r?\n/)) {
     const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
@@ -295,7 +293,7 @@ function checkin(id, req, name) {
 }
 
 // ------------------------------------------------------------------ routes
-const FRAME_LOG = createLog(path.join(HERE, 'data', 'logs', 'frames.jsonl'));
+const FRAME_LOG = createLog(path.join(DATA, 'data', 'logs', 'frames.jsonl'));
 async function api(req, res, url) {
   const parts = url.pathname.split('/').filter(Boolean).slice(1); // after "api"
   const M = req.method;

@@ -1,10 +1,11 @@
 // SQLite storage. Uses Node's built-in node:sqlite when available (Node >= 22.5),
 // otherwise the better-sqlite3 package. Both expose the same prepare/run/get/all API.
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { DATA } from './paths.js';
 
 const require = createRequire(import.meta.url);
-const FILE = process.env.DB_FILE || fileURLToPath(new URL('./data.db', import.meta.url));
+const FILE = process.env.DB_FILE || path.join(DATA, 'data.db');
 
 function open() {
   try {

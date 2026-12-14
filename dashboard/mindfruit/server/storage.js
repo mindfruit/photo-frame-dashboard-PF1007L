@@ -7,12 +7,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import { all, get, getSetting, setSetting } from './db.js';
+import { APP, DATA } from './paths.js';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const DEFAULT_DIR = path.join(HERE, 'photos');
-const APP_DIR = path.dirname(HERE); // dashboard/: the app's own code, never a photo folder (except DEFAULT_DIR)
+export const DEFAULT_DIR = path.join(DATA, 'photos');
+const APP_DIR = APP; // dashboard/: the app's own code, never a photo folder (except DEFAULT_DIR)
 // Marks a folder as this server's photo store, so an empty mount point (drive not plugged in) isn't mistaken for it.
 export const SENTINEL = '.photo-frame-store';
 const GB = 1024 ** 3;

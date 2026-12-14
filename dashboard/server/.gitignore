@@ -1,11 +1,4 @@
-.env
-*.db
-photos/
-*.db-wal
-*.db-shm
-*.bak
-
-# Resized photo copies (rebuilt automatically)
-/data/thumbs/
-# Frame diagnostics log (frame-log.js)
-/data/logs/
+# dashboard/server/ holds only the live data of mindfruit/server (its PF_DATA_DIR default):
+# data.db (+ -wal/-shm), .env, photos/, data/thumbs/, data/logs/, backups. None of it is ever committed.
+*
+!.gitignore

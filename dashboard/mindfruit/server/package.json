@@ -1,0 +1,16 @@
+{
+  "name": "mindfruit-dashboard-server",
+  "private": true,
+  "type": "module",
+  "description": "Data server for the family dashboard (API, admin, Flipboard, photo resize cache, frame log). Data lives in dashboard/server/ or PF_DATA_DIR (paths.js).",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test:board": "node board/test.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "node-ical": "^0.26.1",
+    "sharp": "0.35.4"
+  }
+}

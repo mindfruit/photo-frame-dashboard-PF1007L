@@ -17,7 +17,7 @@ REMOTE_SPEC="$1"
 REMOTE_PATH="${2:-~/Projects/photo-frame-dashboard-PF1007L}"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-DASHBOARD="$(cd "$SCRIPT_DIR/.." && pwd)"
+DASHBOARD="$(cd "$SCRIPT_DIR/../.." && pwd)"
 REPO="$(cd "$DASHBOARD/.." && pwd)"
 SERVER="$DASHBOARD/server"
 DB="$SERVER/data.db"
@@ -94,7 +94,7 @@ checkpoint_db() {
     sqlite3 "$DB" 'PRAGMA wal_checkpoint(TRUNCATE);'
     echo "checkpointed via sqlite3"
   elif command -v node >/dev/null 2>&1; then
-    (cd "$DASHBOARD" && node --input-type=module -e "
+    (cd "$DASHBOARD/mindfruit/server" && node --input-type=module -e "
       import { createRequire } from 'node:module';
       const require = createRequire(import.meta.url);
       let db;
@@ -204,10 +204,11 @@ cat << NEXT
 Next steps on the remote host:
   cd $REMOTE_PATH/dashboard
   npm ci
-  npm rebuild better-sqlite3
+  npm --prefix mindfruit/server ci
+  npm --prefix mindfruit/server rebuild better-sqlite3
   npm run build
-  # smoke-test: PORT=3030 node server/index.js
-  # then install LaunchAgent from scripts/com.mindfruit.photoframe.plist.template
+  # smoke-test: PORT=3030 node mindfruit/server/index.js
+  # then install LaunchAgent from mindfruit/scripts/com.mindfruit.photoframe.plist.template
   #   - set WorkingDirectory to …/dashboard
   #   - set ProgramArguments[0] to \$(which node)
   #   launchctl bootstrap gui/\$(id -u) ~/Library/LaunchAgents/com.mindfruit.photoframe.plist

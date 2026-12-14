@@ -1,0 +1,11 @@
+# Our ignore rules (upstream's dashboard/.gitignore stays as upstream wrote it).
+node_modules/
+.env
+*.db
+*.db-wal
+*.db-shm
+*.bak
+wisdom_quotes.json
+# a PF_DATA_DIR pointed inside our folder
+server/photos/
+server/data/

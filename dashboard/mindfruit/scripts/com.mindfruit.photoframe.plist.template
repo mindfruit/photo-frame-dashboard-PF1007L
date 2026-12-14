@@ -9,7 +9,7 @@
   <key>ProgramArguments</key>
   <array>
     <string>__NODE__</string>
-    <string>server/index.js</string>
+    <string>mindfruit/server/index.js</string>
   </array>
   <key>EnvironmentVariables</key>
   <dict>

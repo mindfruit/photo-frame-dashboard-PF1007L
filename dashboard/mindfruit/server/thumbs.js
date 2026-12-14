@@ -1,14 +1,14 @@
-// Resized copies of photos (frame slideshow sizes + the admin 320px thumb), cached in server/data/thumbs/
+// Resized copies of photos (frame slideshow sizes + the admin 320px thumb), cached in <data>/data/thumbs/ (paths.js)
 // as <base>-<w>x<h>.jpg and <base>-t320.jpg. A copy is used while it is newer than its original; the copies of a photo
 // are deleted only when its original file is deleted (dropOrphans). One background worker fills the cache for new
 // photos (ingest) and existing ones (backfill), one photo at a time, waiting while any /photos request is being served.
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { all } from './db.js';
 import * as ST from './storage.js';
+import { DATA } from './paths.js';
 
-export const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data', 'thumbs');
+export const DIR = path.join(DATA, 'data', 'thumbs');
 // The sizes the frame asks for (js/slideshow.js src()): full, half, blurfill, by orientation. Requests snap to this list.
 const FRAME = { l: [[1600, 1000], [800, 500], [64, 40]], p: [[800, 1200], [400, 600], [64, 96]] };
 const SIZES = FRAME.l.concat(FRAME.p);
