@@ -1,5 +1,11 @@
 /* Our stylesheet entry, added after upstream's stylesheets (mindfruit/vite.config.js). */
 @import './fonts.css';
+/* our changes to upstream sheets */
+@import './base.css';
+@import './views/tasks.css';
+@import './views/photos.css';
+@import './views/control.css';
+/* our own screens and themes */
 @import './views/person.css';
 @import './views/board.css';
 @import './themes/paper.css';
