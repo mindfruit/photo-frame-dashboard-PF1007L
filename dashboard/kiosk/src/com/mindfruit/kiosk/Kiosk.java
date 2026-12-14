@@ -37,7 +37,7 @@ import java.net.URL;
 /**
  * This fork's kiosk additions, kept out of upstream's MainActivity, which only calls two hooks:
  *   onCreate (first line after super):        com.mindfruit.kiosk.Kiosk.install(this);
- *   showControls.run (after exitArmed=false): if (com.mindfruit.kiosk.Kiosk.onHold(MainActivity.this)) return;
+ *   showControls.run (first line):            if (Kiosk.onHold(MainActivity.this)) { exitArmed = false; return; }
  * Everything else rides on Android's own callbacks: activity lifecycle (frame log states, a new URL by intent,
  * clean exit), component callbacks (onTrimMemory / onLowMemory) and a WebChromeClient (page loaded).
  *

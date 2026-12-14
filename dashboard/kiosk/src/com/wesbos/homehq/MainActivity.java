@@ -51,8 +51,8 @@ public class MainActivity extends Activity {
   private final Runnable showControls = new Runnable() {
     @Override
     public void run() {
+      if (com.mindfruit.kiosk.Kiosk.onHold(MainActivity.this)) { exitArmed = false; return; } // fork: PIN, then our menu
       exitArmed = false;
-      if (com.mindfruit.kiosk.Kiosk.onHold(MainActivity.this)) return; // fork: PIN, then our controls menu
       Log.i(TAG, "Two-finger hold: opening controls");
       new AlertDialog.Builder(MainActivity.this)
           .setTitle("Home HQ")
