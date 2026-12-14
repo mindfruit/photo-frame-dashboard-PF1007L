@@ -13,7 +13,8 @@ import './system.js'; // replaces upstream js/system.js
 import './slideshow.js'; // replaces upstream js/slideshow.js
 import '../../js/views/home.js';
 import './views/home.js'; // overlay on upstream js/views/home.js
-import './views/calendar.js'; // replaces upstream js/views/calendar.js
+import '../../js/views/calendar.js';
+import './views/calendar.js'; // overlay on upstream js/views/calendar.js
 import './views/tasks.js'; // replaces upstream js/views/tasks.js
 import './views/shopping.js'; // replaces upstream js/views/shopping.js
 import './views/photos.js'; // replaces upstream js/views/photos.js
