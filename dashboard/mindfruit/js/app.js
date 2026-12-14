@@ -134,15 +134,15 @@
   });
 
   // ------------------------------------------------------------ stage scaling
-  // Full-screen Board (html.board-full): the stage grows to the viewport's shape so the board can use all of it.
-  // Runs after upstream's own fit() on every resize (same scale), and on demand (App.fit) when the board toggles.
+  // Upstream's fit() scales the 800-tall stage and widens it to the screen's aspect (--stage-w, min 1280).
+  // Full-screen Board (html.board-full) also grows it taller on screens narrower than 16:10 (e.g. 4:3), so the board
+  // fills the whole screen instead of letterboxing. Runs after upstream's fit() on every resize, and on demand
+  // (App.fit) when the board toggles.
   function fit() {
-    var vw = window.innerWidth, vh = window.innerHeight, s = Math.min(vw / 1280, vh / 800), st = $('#stage').style;
-    if (document.documentElement.classList.contains('board-full')) {
-      var w = Math.round(vw / s), h = Math.round(vh / s);
-      st.width = w + 'px'; st.height = h + 'px'; st.margin = Math.round(-h / 2) + 'px 0 0 ' + Math.round(-w / 2) + 'px';
-    } else { st.width = ''; st.height = ''; st.margin = ''; }
-    st.transform = Math.abs(s - 1) < 0.01 ? '' : 'scale(' + s + ')';
+    var st = $('#stage').style, h = 800;
+    if (document.documentElement.classList.contains('board-full')) h = Math.max(800, Math.round(1280 * window.innerHeight / window.innerWidth));
+    st.height = h === 800 ? '' : h + 'px';
+    st.marginTop = h === 800 ? '' : -h / 2 + 'px';
   }
   App.fit = fit;
 
