@@ -3,15 +3,7 @@
   'use strict';
   var D = window.DATA, $ = App.$;
 
-  // Local-only: pictures always come from our own server (a /photos/... path). There are no demo pictures any more
-  // (they used to be fetched from a remote image host); anything else is '' and gets no <img>.
-  function img(seed, w, h) {
-    seed = String(seed || '');
-    if (seed.charAt(0) !== '/' || seed.charAt(1) === '/') return '';
-    w = Math.round(+w); h = Math.round(+h);
-    if (w > 0 && h > 0) seed += '?w=' + w + '&h=' + h;
-    return seed;
-  }
+  function img(seed, w, h) { return 'https://picsum.photos/seed/' + seed + '/' + w + '/' + h; }
   App.img = img;
 
   // ------------------------------------------------------------ full-screen takeovers
@@ -35,7 +27,7 @@
   App.doorbell = function () {
     var now = App.now();
     var el = takeover(
-      '<div class="tk-cam"><span class="tk-live"><i></i>LIVE · Front Porch</span></div>' +
+      '<div class="tk-cam"><img src="' + img('visitor-porch', 1280, 800) + '" alt=""><span class="tk-live"><i></i>LIVE · Front Porch</span></div>' +
       '<div class="tk-door">' +
       '  <div class="label label--light">' + App.icon('bell', 20) + ' Doorbell · ' + App.fmt.time(now) + '</div>' +
       '  <h1 class="serif tk-title">Someone’s at<br>the front door</h1>' +

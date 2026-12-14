@@ -9,7 +9,7 @@ import * as ST from './storage.js';
 import { DATA } from './paths.js';
 
 export const DIR = path.join(DATA, 'data', 'thumbs');
-// The sizes the frame asks for (js/slideshow.js src()): full, half, blurfill, by orientation. Requests snap to this list.
+// The sizes the frame asks for (mindfruit/js/slideshow.js src()): full, half, blurfill, by orientation. Requests snap to this list.
 const FRAME = { l: [[1600, 1000], [800, 500], [64, 40]], p: [[800, 1200], [400, 600], [64, 96]] };
 const SIZES = FRAME.l.concat(FRAME.p);
 const THUMB = { w: 320, h: 320, fit: 'cover', q: 72, tag: 't320' };

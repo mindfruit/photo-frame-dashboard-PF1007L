@@ -1,5 +1,5 @@
 // Builds the one JSON document the dashboard loads (GET /api/state).
-// The shapes match what js/views/* expect (see js/data.js).
+// The shapes match what js/views/* expect (see mindfruit/js/data.js).
 import { all, get, getSetting } from './db.js';
 import { cache } from './fetchers.js';
 

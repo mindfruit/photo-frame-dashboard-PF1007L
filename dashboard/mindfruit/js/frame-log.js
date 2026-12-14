@@ -6,7 +6,7 @@
   var HB_MS = 5 * 60 * 1000, ERR_MAX = 10, ERR_WINDOW = 60 * 1000;
   var t0 = Date.now(), errs = [];
 
-  function device() { // same rule as js/data.js: ?device= wins, else the id kept in localStorage
+  function device() { // same rule as mindfruit/js/data.js: ?device= wins, else the id kept in localStorage
     var q = /[?&]device=([\w.-]+)/.exec(location.search);
     if (q) return q[1];
     try { return localStorage.getItem('deviceId') || 'unknown'; } catch (e) { return 'unknown'; }
@@ -63,7 +63,7 @@
     h.up = Math.round((Date.now() - t0) / 1000); h.clean = true;
     put('frameLog.hb', h);
   });
-  // after load, so a first-ever boot already has the deviceId js/data.js picks
+  // after load, so a first-ever boot already has the deviceId mindfruit/js/data.js picks
   window.addEventListener('load', function () { setTimeout(function () { send('boot', boot); }, 0); });
   setInterval(hb, HB_MS);
   window.frameLog.hb = hb; // send one now (the kiosk app or a test can call it)

@@ -1,19 +1,21 @@
 // Our entry: index.html is pointed here instead of upstream's /js/main.js (mindfruit/vite.config.js).
 // Same order as upstream's main.js, with our modules slotted in. Keep it in step when upstream adds a module.
+// "replaces upstream" = our full copy of that module (its internals are private, so it can't be hooked); upstream's
+// file stays untouched and is simply not loaded. scripts/touchpoints.sh lists upstream commits to those files to port.
 import './frame-log.js'; // first, so it also sees errors thrown while the other modules load
 import '../../js/icons.js';
-import '../../js/data.js';
+import './data.js'; // replaces upstream js/data.js
 import '../../js/app.js';
 import './sounds.js';
-import '../../js/system.js';
-import '../../js/slideshow.js';
-import '../../js/views/home.js';
-import '../../js/views/calendar.js';
-import '../../js/views/tasks.js';
-import '../../js/views/shopping.js';
-import '../../js/views/photos.js';
-import '../../js/views/control.js';
-import '../../js/views/agents.js';
+import './system.js'; // replaces upstream js/system.js
+import './slideshow.js'; // replaces upstream js/slideshow.js
+import './views/home.js'; // replaces upstream js/views/home.js
+import './views/calendar.js'; // replaces upstream js/views/calendar.js
+import './views/tasks.js'; // replaces upstream js/views/tasks.js
+import './views/shopping.js'; // replaces upstream js/views/shopping.js
+import './views/photos.js'; // replaces upstream js/views/photos.js
+import './views/control.js'; // replaces upstream js/views/control.js
+import './views/agents.js'; // replaces upstream js/views/agents.js
 import './views/person.js';
 import './views/board.js';
 import './device.js';
