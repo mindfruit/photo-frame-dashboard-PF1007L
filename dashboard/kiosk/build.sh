@@ -18,7 +18,7 @@ rm -rf build && mkdir -p build/gen build/classes
   --java build/gen --min-sdk-version 23 --target-sdk-version 23 --version-code 3 --version-name 1.2
 
 javac -nowarn -source 8 -target 8 -classpath "$JAR" -d build/classes \
-  src/com/wesbos/homehq/*.java build/gen/com/wesbos/homehq/R.java
+  src/com/wesbos/homehq/*.java src/com/mindfruit/kiosk/*.java build/gen/com/wesbos/homehq/R.java
 
 "$BT/d8" --min-api 23 --lib "$JAR" --output build $(find build/classes -name '*.class')
 (cd build && zip -qj base.apk classes.dex)

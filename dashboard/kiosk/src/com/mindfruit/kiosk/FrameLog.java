@@ -1,4 +1,4 @@
-package com.wesbos.homehq;
+package com.mindfruit.kiosk;
 
 import android.app.ActivityManager;
 import android.content.Context;

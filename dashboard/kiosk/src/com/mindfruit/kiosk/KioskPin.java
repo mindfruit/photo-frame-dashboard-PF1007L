@@ -1,4 +1,4 @@
-package com.wesbos.homehq;
+package com.mindfruit.kiosk;
 
 import java.nio.charset.Charset;
 import java.security.MessageDigest;
