@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite --config mindfruit/vite.config.js",
     "build": "vite build --config mindfruit/vite.config.js",
-    "preview": "vite preview --config mindfruit/vite.config.js",
-    "deploy": "vite build --config mindfruit/vite.config.js && wrangler deploy",
+    "preview": "vite preview",
+    "deploy": "vite build && wrangler deploy",
     "server": "node mindfruit/server/index.js",
     "server:dev": "node --watch mindfruit/server/index.js",
     "dev:all": "trap 'kill 0' EXIT; node --watch mindfruit/server/index.js & npm run dev",
