@@ -1,0 +1,52 @@
+# PF1007L boot fixes: settings for one frame.
+# Copy to frame-boot.conf, edit, then run: scripts/pf1007l-boot/install.sh apply
+# install.sh copies it to /data/local/frame-boot.conf on the frame. Keep your copy private:
+# it holds your MAC address and network details. frame-boot.conf is ignored by git.
+# Every value is optional. An empty value turns that part off or uses the default shown.
+
+# Wi-Fi MAC address to use at every boot. The AIC8800 has no stored MAC, so the driver picks a new
+# random one at each boot. Use a locally administered address (second hex digit 2, 6, A or E).
+# Empty: install.sh makes one from the frame's serial number, so it stays the same on reinstall.
+MAC=
+
+# NTP server for the clock. Empty: the Wi-Fi gateway from DHCP. Many home routers do not answer
+# NTP; if yours does not, set a public server, for example time.google.com.
+NTP_SERVER=
+
+# Start Wi-Fi only after boot has finished (1) or leave it to Android (0).
+# Starting the AIC8800 in the middle of boot browned out or froze the frame on most boots.
+WIFI_DEFER=1
+WIFI_DRIVER=/system/vendor/modules/aic8800_fdrv.ko
+
+# Lift the AXP223 power chip's 500 mA input limit early in boot (1) or leave it (0).
+# Off by default: it removes the chip's USB current limit, and frames on a laptop or bus-powered
+# hub port browned out. Turn it on only with a charger that can supply more than 500 mA.
+POWER_FIX=0
+
+# Only allow network ADB (TCP 5555) from this IPv4 network, for example 192.168.1.0/24.
+# ADB on this firmware is root with no authentication. Empty: no rule is added.
+ADB_ALLOW=
+
+# Optional best-effort firewall, off by default. Install only over working USB ADB.
+# IPv4 out: DHCP, DNS to FIREWALL_DNS, NTP (UDP 123, any server), TCP to FIREWALL_ALLOW,
+# and replies to allowed network ADB clients. Other IPv4 traffic is dropped. IPv6 is blocked
+# except loopback, including router advertisements (IGNORE_IPV6_RA remains effective).
+# This is not a boundary against root malware: root can change the rules. Boot/service restarts
+# and the 60-second repair interval can expose traffic. Failure is logged; Wi-Fi still starts.
+# Missing IPv6 support or state matching is an error, not permission to install half a policy.
+# FIREWALL_ALLOW: space-separated literal IPv4:port entries, e.g. "192.168.1.10:8123".
+# FIREWALL_DNS: space-separated literal IPv4 DNS addresses used by the frame.
+# Both are required; hostnames, IPv6 addresses and malformed ports are refused before install.
+# Undo over USB: touch /data/local/frame-nofirewall, then reboot. The marker does not remove
+# live rules; it prevents installation next boot. Delete it and reboot to re-enable.
+FIREWALL=0
+FIREWALL_ALLOW=
+FIREWALL_DNS=
+
+# Drop IPv6 router advertisements on Wi-Fi (1). Use this if your network advertises an IPv6 DNS
+# server the frame cannot reach: every DNS lookup then waits 5-10 s for it first.
+IGNORE_IPV6_RA=0
+
+# The kiosk activity. If the "Select a Home app" chooser is showing at boot, this activity is
+# started instead. Empty: do nothing.
+KIOSK=com.wesbos.homehq/.MainActivity
