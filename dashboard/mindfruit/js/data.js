@@ -148,7 +148,9 @@ window.DATA = (function () {
       // the server's family is only the star goal: keep the Family look (Anyone lane, Everyone button) on it
       D.family = Object.assign({ id: 'family', name: 'Family', color: '#111111', rgb: '17 17 17', ink: '#FFFFFF' }, D.family);
       // real state: only server-reported agents (mock cards stay for the offline/demo fallback only)
-      D.agents = Array.isArray(s.agents) ? s.agents : [];
+      D.agents = (Array.isArray(s.agents) ? s.agents : []).map(function (a) { // partial agents: upstream's view reads these
+        return Object.assign({ plan: '', meters: [], week: [0, 0, 0, 0, 0, 0, 0], tokens: 0, cost: 0 }, a);
+      });
       if (!D.devices.some(function (d) { return d.type === 'garage'; })) D.devices.push(NO_GARAGE);
       D.loaded = true; D.online = true;
       if (window.App && App.emit) { App.emit('data'); if (App.rerender) App.rerender(); }

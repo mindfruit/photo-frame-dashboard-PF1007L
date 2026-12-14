@@ -1,0 +1,2 @@
+/* Our changes to upstream's css/views/agents.css */
+.ag-plan:empty { display: none; } /* an agent without a plan name (mindfruit/js/views/agents.js) */

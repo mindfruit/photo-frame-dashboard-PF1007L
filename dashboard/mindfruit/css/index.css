@@ -5,6 +5,7 @@
 @import './views/tasks.css';
 @import './views/photos.css';
 @import './views/control.css';
+@import './views/agents.css';
 /* our own screens and themes */
 @import './views/person.css';
 @import './views/board.css';

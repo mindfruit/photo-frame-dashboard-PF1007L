@@ -20,7 +20,8 @@ import './views/shopping.js'; // replaces upstream js/views/shopping.js
 import '../../js/views/photos.js';
 import './views/photos.js'; // overlay on upstream js/views/photos.js
 import './views/control.js'; // replaces upstream js/views/control.js
-import './views/agents.js'; // replaces upstream js/views/agents.js
+import '../../js/views/agents.js';
+import './views/agents.js'; // overlay on upstream js/views/agents.js
 import './views/person.js';
 import './views/board.js';
 import './device.js';
