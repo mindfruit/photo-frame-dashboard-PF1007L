@@ -17,7 +17,8 @@ import '../../js/views/calendar.js';
 import './views/calendar.js'; // overlay on upstream js/views/calendar.js
 import './views/tasks.js'; // replaces upstream js/views/tasks.js
 import './views/shopping.js'; // replaces upstream js/views/shopping.js
-import './views/photos.js'; // replaces upstream js/views/photos.js
+import '../../js/views/photos.js';
+import './views/photos.js'; // overlay on upstream js/views/photos.js
 import './views/control.js'; // replaces upstream js/views/control.js
 import './views/agents.js'; // replaces upstream js/views/agents.js
 import './views/person.js';

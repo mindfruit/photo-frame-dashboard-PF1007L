@@ -1,71 +1,27 @@
-// Photos: full-bleed editorial slideshow with layout modes.
+// Our changes to upstream's Photos view (js/views/photos.js), loaded right after it.
+// No "Polaroid" mode (per-source frame styles in admin replace it), and the mode pill + Previous / Favourite / Next
+// fade out together after a few seconds so they don't sit on the photo; any tap brings them back
+// (mindfruit/css/views/photos.css: .photos.is-calm, where hidden buttons take no taps).
 (function () {
   'use strict';
-  var V = { el: null, show: null, layout: 'auto', loud: false };
-  // No 'Polaroid' mode any more: per-source frame styles (admin Photos › Frame styles) replace it.
-  var LAYOUTS = [['auto', 'Auto'], ['cover', 'Cover'], ['pair', 'Pair'], ['collage', 'Collage']];
-  var calmT;
-  // The mode pill and the Previous / Favourite / Next buttons fade out together after a few seconds so they don't sit on
-  // the photo; any tap brings them all back (the hidden buttons take no taps, so that tap doesn't also press one).
+  var view = App.views.photos, show = view.show, resume = view.resume, hide = view.hide, root = null, calmT;
   function wake() {
-    var box = V.el && V.el.querySelector('.photos');
+    var box = root && root.querySelector('.photos');
     if (!box) return;
     box.classList.remove('is-calm');
     clearTimeout(calmT);
     calmT = setTimeout(function () { box.classList.add('is-calm'); }, 4000);
   }
-
-  function heart() {
-    var s = V.show && V.show.current, on = s && s.photos[0].fav;
-    var b = V.el.querySelector('[data-fav]');
-    b.classList.toggle('is-on', !!on);
-    b.querySelector('span').textContent = on ? 'Favourite' : 'Favourite';
-  }
-
-  App.register('photos', {
-    show: function (el) {
-      if (V.layout === 'polaroid') V.layout = 'auto'; // old stored mode
-      if (!V.el) {
-        V.el = el;
-        el.innerHTML = '<div class="photos">' +
-          '<div class="ph-stage"></div>' +
-          '<button class="ph-zone ph-zone--l" data-prev aria-label="Previous"></button>' +
-          '<button class="ph-zone ph-zone--c" data-loud aria-label="Show details"></button>' +
-          '<button class="ph-zone ph-zone--r" data-next aria-label="Next"></button>' +
-          '<div class="ph-top"><div class="seg seg--glass">' + LAYOUTS.map(function (l) {
-            return '<button data-layout="' + l[0] + '" class="' + (l[0] === V.layout ? 'is-on' : '') + '">' + l[1] + '</button>';
-          }).join('') + '</div></div>' +
-          '<div class="ph-bottom">' +
-          '  <button class="ph-btn" data-prev>' + App.icon('left', 30) + '</button>' +
-          '  <button class="ph-btn ph-btn--fav" data-fav>' + App.icon('heart', 30) + '<span>Favourite</span></button>' +
-          '  <button class="ph-btn" data-next>' + App.icon('right', 30) + '</button>' +
-          '</div></div>';
-        V.show = new App.Slideshow(el.querySelector('.ph-stage'), { layout: V.layout, interval: 15000, onChange: function () { setTimeout(heart); } });
-        el.addEventListener('pointerdown', wake, true);
-        el.addEventListener('click', function (e) {
-          var t = e.target.closest('button');
-          if (!t) return;
-          if (t.hasAttribute('data-next')) V.show.next();
-          if (t.hasAttribute('data-prev')) V.show.prev();
-          if (t.hasAttribute('data-loud')) { V.loud = !V.loud; el.querySelector('.photos').classList.toggle('is-loud', V.loud); }
-          if (t.dataset.layout) {
-            V.layout = t.dataset.layout;
-            App.$$('[data-layout]', el).forEach(function (b) { b.classList.toggle('is-on', b === t); });
-            V.show.setLayout(V.layout);
-          }
-          if (t.hasAttribute('data-fav')) {
-            var p = V.show.current && V.show.current.photos[0];
-            if (!p) return;
-            p.fav = !p.fav;
-            heart();
-            App.toast(p.fav ? 'Added to favourites · it’ll show up more often' : 'Removed from favourites', { icon: 'heart', ms: 2500 });
-          }
-        });
-      }
-      V.show.start();
-      wake();
-    },
-    resume: function () { V.show.start(); wake(); },
-    hide: function () { if (V.show) V.show.stop(); clearTimeout(calmT); }
-  });
+  view.show = function (el) {
+    show.apply(this, arguments);
+    if (!root) {
+      root = el;
+      var p = el.querySelector('[data-layout="polaroid"]');
+      if (p) p.parentNode.removeChild(p);
+      el.addEventListener('pointerdown', wake, true);
+    }
+    wake();
+  };
+  view.resume = function () { resume.apply(this, arguments); wake(); };
+  view.hide = function () { hide.apply(this, arguments); clearTimeout(calmT); };
 })();
