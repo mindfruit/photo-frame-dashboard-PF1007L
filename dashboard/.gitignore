@@ -3,6 +3,4 @@ dist
 .wrangler
 kiosk/build
 data.db
-*.db-wal
-*.db-shm
-*.bak
+wisdom_quotes.json
