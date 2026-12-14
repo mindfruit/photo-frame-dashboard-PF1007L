@@ -7,9 +7,10 @@ import './frame-log.js'; // first, so it also sees errors thrown while the other
 import '../../js/icons.js';
 import './data.js'; // replaces upstream js/data.js
 import '../../js/app.js';
-import './app.js'; // our changes to the core shell, through App's public functions
+import './app.js'; // overlay on upstream js/app.js
 import './sounds.js';
-import './system.js'; // replaces upstream js/system.js
+import '../../js/system.js';
+import './system.js'; // overlay on upstream js/system.js
 import './slideshow.js'; // replaces upstream js/slideshow.js
 import '../../js/views/home.js';
 import './views/home.js'; // overlay on upstream js/views/home.js

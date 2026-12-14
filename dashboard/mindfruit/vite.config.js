@@ -12,6 +12,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); /
 //  - upstream's /js/main.js is replaced by /mindfruit/js/main.js (it imports the upstream modules we still use)
 //  - /mindfruit/css/index.css is added after upstream's stylesheets
 //  - remote links (Google Fonts) are dropped: the frame makes no remote requests (our fonts are local, fonts.css)
+//  - a CSP meta allows images only from this server
 // Each step must match, and no remote URL may survive, or the build fails (so an upstream change can't slip by).
 function mindfruitHtml() {
   return {
@@ -26,6 +27,8 @@ function mindfruitHtml() {
         html = html.replace(/[ \t]*<link[^>]+\/\/fonts\.(googleapis|gstatic)\.com[^>]*>\r?\n?/g, '');
         html = once(html, '<script type="module" src="/js/main.js"></script>', '<script type="module" src="/mindfruit/js/main.js"></script>');
         html = once(html, '</head>', '  <link rel="stylesheet" href="/mindfruit/css/index.css">\n</head>');
+        // images only from this server (backstop for the no-remote-requests rule)
+        html = once(html, '<head>', '<head>\n  <meta http-equiv="Content-Security-Policy" content="img-src \'self\' data: blob:">');
         const remote = html.match(/\s(?:src|href)=["']?(?:https?:)?\/\/[^"'\s>]+/i);
         if (remote) throw new Error('mindfruit-html: remote URL left in index.html:' + remote[0]);
         return html;
