@@ -13,6 +13,25 @@
     return App.img(p.seed, w, h);
   }
   App.photoSrc = src;
+  // Full-size unless this slideshow asked for half (the Today tile). Pair / collage stay full: their panes are large.
+  function bigOf(o) { return !(o && o.size === 'half'); }
+  // 1×1 gif: drops the decoded photo without requesting the page URL (img.src = '' does that on some WebViews).
+  var BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+  function releaseImgs(root) {
+    if (!root || !root.querySelectorAll) return;
+    var imgs = root.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) {
+      imgs[i].onload = null;
+      imgs[i].onerror = null;
+      imgs[i].removeAttribute('src');
+      imgs[i].src = BLANK;
+    }
+  }
+  function dropNode(node) {
+    releaseImgs(node);
+    if (node.parentNode) node.parentNode.removeChild(node);
+  }
+  var SHOWS = [], HIST_MAX = 20;
 
   // null for a missing / invalid / future date ('' or junk, or later than today, e.g. a wrong camera clock): such a photo
   // gets no date, no "x years ago" and is never "on this day". Every photo date on the frame goes through App.photoMeta.
@@ -48,10 +67,10 @@
       ((ps.length > 1 ? m.monthYear : m.date) ? '<div class="cap-date serif">' + (ps.length > 1 ? m.monthYear : m.date) + '</div>' : '') +
       '</div>';
   }
-  function kb(p, still) {
+  function kb(p, still, big) {
     var dx = (Math.random() > 0.5 ? 1 : -1) * (1 + Math.random() * 2.5) + '%';
     var dy = (Math.random() > 0.5 ? 1 : -1) * (0.5 + Math.random() * 1.5) + '%';
-    return '<div class="kb' + (still ? ' kb--still' : '') + '" style="--dx:' + dx + ';--dy:' + dy + '"><img src="' + src(p, true) + '" alt=""></div>';
+    return '<div class="kb' + (still ? ' kb--still' : '') + '" style="--dx:' + dx + ';--dy:' + dy + '"><img src="' + src(p, big) + '" alt=""></div>';
   }
 
   // Size a framed slide's photo so the whole mat (polaroid caption strip / torn bottom edge included) fits the slide
@@ -87,20 +106,22 @@
     cover: function (ps, o) {
       var p = ps[0];
       if (p.o === 'p') {
-        return '<div class="slide slide--fit"><img class="blurfill" src="' + src(p, 'blur') + '" alt=""><img class="fitimg" src="' + src(p, true) + '" alt="">' + (o.captions ? caption(ps) : '') + '</div>';
+        return '<div class="slide slide--fit"><img class="blurfill" src="' + src(p, 'blur') + '" alt=""><img class="fitimg" src="' + src(p, bigOf(o)) + '" alt="">' + (o.captions ? caption(ps) : '') + '</div>';
       }
-      return '<div class="slide slide--cover">' + kb(p) + (o.captions ? caption(ps) : '') + '</div>';
+      return '<div class="slide slide--cover">' + kb(p, false, bigOf(o)) + (o.captions ? caption(ps) : '') + '</div>';
     },
     pair: function (ps, o) {
-      return '<div class="slide slide--pair"><div class="pane">' + kb(ps[0], true) + '</div><div class="pane">' + kb(ps[1], true) + '</div>' + (o.captions ? caption(ps, 'm') : '') + '</div>';
+      var big = bigOf(o);
+      return '<div class="slide slide--pair"><div class="pane">' + kb(ps[0], true, big) + '</div><div class="pane">' + kb(ps[1], true, big) + '</div>' + (o.captions ? caption(ps, 'm') : '') + '</div>';
     },
     collage: function (ps, o) {
-      return '<div class="slide slide--collage"><div class="pane pane--a">' + kb(ps[0], true) + '</div><div class="pane pane--b">' + kb(ps[1], true) + '</div><div class="pane pane--c">' + kb(ps[2], true) + '</div>' + (o.captions ? caption(ps, 'm') : '') + '</div>';
+      var big = bigOf(o);
+      return '<div class="slide slide--collage"><div class="pane pane--a">' + kb(ps[0], true, big) + '</div><div class="pane pane--b">' + kb(ps[1], true, big) + '</div><div class="pane pane--c">' + kb(ps[2], true, big) + '</div>' + (o.captions ? caption(ps, 'm') : '') + '</div>';
     },
-    polaroid: function (ps) {
+    polaroid: function (ps, o) {
       var p = ps[0], m = App.photoMeta(p), rot = (Math.random() * 5 - 2.5).toFixed(1);
       return '<div class="slide slide--polaroid"><img class="blurfill" src="' + src(p, 'blur') + '" alt="">' +
-        '<figure class="polaroid polaroid--' + p.o + '" style="transform:rotate(' + rot + 'deg)"><div class="polaroid-img"><img src="' + src(p, true) + '" alt=""></div>' +
+        '<figure class="polaroid polaroid--' + p.o + '" style="transform:rotate(' + rot + 'deg)"><div class="polaroid-img"><img src="' + src(p, bigOf(o)) + '" alt=""></div>' +
         '<figcaption class="serif"><i>' + App.esc(join([m.place, m.monthYear], ', ')) + '</i></figcaption></figure></div>';
     },
     // One photo in its source's frame style (admin Photos › Frame styles): 'polaroid' or 'torn' paper mat.
@@ -111,7 +132,7 @@
       var cap = torn ? (o.captions && label) : label; // polaroids always carry their name; torn mats only where captions show
       var tilt = (Math.random() > 0.5 ? 1 : -1) * (torn ? 1 : 1.5);
       return '<div class="slide slide--framed"><div class="fr fr--' + (torn ? 'torn' : 'polaroid') + ' fr--' + p.o + (torn ? ' fr--t' + (1 + Math.floor(Math.random() * 3)) : '') + (cap ? ' fr--cap' : '') + '"' +
-        ' style="transform:rotate(' + tilt + 'deg)' + (torn ? ';--mat:' + App.esc(p.mat || '#F7CF4D') : '') + '"><img src="' + src(p, true) + '" alt="">' +
+        ' style="transform:rotate(' + tilt + 'deg)' + (torn ? ';--mat:' + App.esc(p.mat || '#F7CF4D') : '') + '"><img src="' + src(p, bigOf(o)) + '" alt="">' +
         (cap ? '<div class="fr-cap">' + App.esc(cap) + '</div>' : '') + '</div></div>';
     }
   };
@@ -132,6 +153,7 @@
     });
     this.timer = null;
     this.current = null;
+    SHOWS.push(this);
   };
   var S = App.Slideshow.prototype;
 
@@ -239,7 +261,7 @@
       if (shown) return; shown = true;
       node.classList.add('is-in');
       node.style.opacity = '';
-      old.forEach(function (o) { o.remove(); });
+      old.forEach(dropNode);
     }
     if (first && !first.complete) { first.addEventListener('load', show); first.addEventListener('error', show); setTimeout(show, 2500); }
     else show();
@@ -253,7 +275,7 @@
       try { // pick() can refill the cycle (photo dates are read there); a throw there is skipped like a bad slide
         s = this.pick();
         if (!s) { if (!D.photos.length) this.clear(); break; }
-        this.render(s); if (prev) this.history.push(prev); break;
+        this.render(s); if (prev) { this.history.push(prev); if (this.history.length > HIST_MAX) this.history.shift(); } break;
       } catch (e) { if (window.console) console.warn('[slideshow] skipped a slide:', e && e.message); }
     }
     if (D.photos.length) this.restart();
@@ -262,6 +284,7 @@
     var had = this.current || (this.el.children.length && !this.el.querySelector('.ss-empty'));
     this.current = null; this.history = [];
     // no photos (none yet, or every source off for this screen): a quiet note instead of demo pictures (the frame is local-only)
+    releaseImgs(this.el);
     this.el.innerHTML = '<div class="ss-empty"><b>No photos yet</b><span>Add photos in the admin</span></div>';
     if (had && this.o.onChange) this.o.onChange(null);
   };
@@ -281,9 +304,17 @@
     this.wanted = false;
     clearInterval(this.timer);
     this.timer = null;
-    var imgs = this.el.querySelectorAll('img');
-    for (var i = 0; i < imgs.length; i++) imgs[i].src = '';
+    releaseImgs(this.el);
     this.el.innerHTML = '';
     this.current = null;
+  };
+  // Kiosk low-memory hook: drop decoded photos that are no longer on screen. A stopped slideshow is emptied;
+  // a running one keeps only its newest slide.
+  App.releaseMemory = function () {
+    SHOWS.forEach(function (s) {
+      if (!s.wanted) { s.stop(); return; }
+      var kids = Array.prototype.slice.call(s.el.children);
+      for (var i = 0; i < kids.length - 1; i++) dropNode(kids[i]);
+    });
   };
 })();

@@ -14,6 +14,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.InputType;
 import android.util.Log;
@@ -49,12 +50,16 @@ import java.net.URL;
  *   and caches {salt, pinHash} in SharedPreferences so it still works offline. The device id is
  *   ?device= in the dashboard URL, else the page's localStorage 'deviceId' (what /api/state uses).
  * - Frame log (FrameLog): app start, crashes, lifecycle states, memory trim and snapshots go to /api/frame-log.
+ * - Low memory: ask the page to drop off-screen photos, clear the WebView RAM cache, and on a critical trim
+ *   reload the dashboard at most once every 15 min (a controlled reload beats an OOM kill to Settings).
  */
 public final class Kiosk {
   static final String TAG = "HomeHQ";
   static final String DEFAULT_URL = "http://192.168.7.237:5173/";
   static final long PIN_REFRESH_MS = 5 * 60 * 1000;
   static final long MEM_MS = 5 * 60 * 1000;
+  static final long RELOAD_COOLDOWN_MS = 15 * 60 * 1000;
+  static final int TRIM_RUNNING_LOW = 10, TRIM_RUNNING_CRITICAL = 15, TRIM_COMPLETE = 80;
 
   private static Kiosk current; // the kiosk activity is singleTask: one at a time
 
@@ -64,6 +69,7 @@ public final class Kiosk {
   private WebView web;
   private Intent lastIntent;
   private AlertDialog pinDialog;
+  private long lastReload;
 
   /** MainActivity.onCreate, first line after super: before it reads the intent's URL and builds the WebView. */
   public static void install(Activity activity) {
@@ -90,6 +96,7 @@ public final class Kiosk {
       a.setIntent(new Intent(a.getIntent()).setData(Uri.parse(savedUrl()))); // MainActivity loads the intent's URL
     }
     lastIntent = a.getIntent();
+    lastReload = SystemClock.elapsedRealtime(); // no critical-memory reload in the first 15 min after start
     log.appStart(); // also sends what the last run left queued (its crash, offline events)
     handler.postDelayed(memTick, 60 * 1000);
     handler.post(refreshPin); // fetch now (cached id/URL), then every 5 min
@@ -157,10 +164,42 @@ public final class Kiosk {
   };
 
   private final ComponentCallbacks2 memory = new ComponentCallbacks2() {
-    @Override public void onTrimMemory(int level) { log.trim(level); }
-    @Override public void onLowMemory() { log.trim("low"); }
+    @Override public void onTrimMemory(int level) {
+      log.trim(level);
+      // 10/15 = foreground pressure; 20+ = UI hidden / background. Don't treat 20+ as critical: that would reload
+      // every time Settings opens. COMPLETE (80) is the process being last in the LRU list.
+      if (level == TRIM_RUNNING_LOW || level >= TRIM_RUNNING_CRITICAL) {
+        freeWebMemory(level == TRIM_RUNNING_CRITICAL || level == TRIM_COMPLETE);
+      }
+    }
+    @Override public void onLowMemory() {
+      log.trim("low");
+      freeWebMemory(true);
+    }
     @Override public void onConfigurationChanged(Configuration c) { }
   };
+
+  /** Drop decoded photos the page is no longer showing, then the WebView RAM cache. Critical: reload, with a cooldown. */
+  private void freeWebMemory(final boolean critical) {
+    handler.post(new Runnable() {
+      @Override
+      public void run() {
+        if (web == null) return;
+        try {
+          web.evaluateJavascript("(function(){try{if(window.App&&App.releaseMemory)App.releaseMemory()}catch(e){}})()", null);
+          web.clearCache(false);
+        } catch (Exception e) {
+          Log.w(TAG, "WebView memory release failed: " + e);
+        }
+        if (!critical) return;
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastReload < RELOAD_COOLDOWN_MS) return;
+        lastReload = now;
+        Log.i(TAG, "Critical memory: reloading dashboard");
+        web.reload();
+      }
+    });
+  }
 
   /** The controls menu: upstream's three entries (launcher, Android settings, reload) plus Change dashboard URL. */
   private void controls() {

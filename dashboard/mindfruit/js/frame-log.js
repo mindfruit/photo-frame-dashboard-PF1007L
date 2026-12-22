@@ -28,6 +28,7 @@
     var m = performance && performance.memory, d = { up: Math.round((Date.now() - t0) / 1000) };
     if (m) { d.usedMB = mb(m.usedJSHeapSize); d.totalMB = mb(m.totalJSHeapSize); d.limitMB = mb(m.jsHeapSizeLimit); }
     d.view = (window.App && App.current) || '';
+    d.mode = (window.App && App.mode) || '';
     d.imgs = document.getElementsByTagName('img').length;
     d.slides = document.querySelectorAll('.slide').length;
     put('frameLog.hb', { t: new Date().toISOString(), start: t0, up: d.up, usedMB: d.usedMB });
