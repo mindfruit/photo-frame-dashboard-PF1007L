@@ -45,6 +45,7 @@ From `touchpoints.sh` (modified or deleted upstream files, merge base → HEAD).
 | `dashboard/kiosk/build.sh` | +1 −1 | The `javac` line also compiles `src/com/mindfruit/kiosk/*.java`. | Take upstream's `aapt2 link` line (target SDK, assets) and keep our `javac` line. This is how `0912718` resolved it: upstream's targetSdk 28 with its assets, plus our `javac` line. `build.ps1` compiles `src` recursively, so it needed no change. |
 | `dashboard/kiosk/src/com/wesbos/homehq/MainActivity.java` | +2 −0 | Two hook lines: `Kiosk.install(this)` as the first line of `onCreate` after `super.onCreate(state)`, and `if (Kiosk.onHold(MainActivity.this)) { exitArmed = false; return; }` as the first line of `showControls.run`. | Keep upstream's code and put our two lines back in those spots. `0766c02` moved `onHold` to the top of `run` to stay clear of lines upstream changed there. If upstream renames or restructures `onCreate` or `showControls`, re-place the hooks (see [Kiosk lifecycle callbacks](#3-implicit-touchpoints)). |
 | `dashboard/kiosk/AndroidManifest.xml` | +1 −0 | Adds `<category android:name="android.intent.category.HOME" />` to `MainActivity`'s launcher intent filter, so the kiosk can be the frame's Home app. | Keep upstream's manifest and our HOME line. Upstream added its own opt-in `.Home` activity-alias (also HOME, off by default) in the last merge; our line stayed beside it. |
+| `dashboard/js/views/photos.js` | +3 −1 | Hidden prebuild calls `show` then `hide`. Start the slideshow only when `App.current === 'photos'`, so a background rebuild does not decode full-size photos. | Keep upstream's view and our `App.current === 'photos'` guard around `V.show.start()`. |
 
 Our files added outside `dashboard/mindfruit/` (new files, so they only conflict if upstream adds the same path):
 `FORK.md`, `dashboard/kiosk/src/com/mindfruit/kiosk/{FrameLog,Kiosk,KioskPin}.java`, `dashboard/server/.gitignore`
@@ -61,7 +62,7 @@ new merge base (`git diff <old-base> upstream/main -- dashboard/js/...`) and app
 | Upstream module | Our file | What ours changes (vs upstream's file today) |
 | --- | --- | --- |
 | `js/data.js` | `mindfruit/js/data.js` (+101 −263) | Real data from our server (`GET /api/state?device=…`) instead of mock data, kept live by SSE (`/api/events`: `change`, `hello`) plus a 5-minute reload. Adds `D.api`, `D.reload`, `D.deviceId`/per-screen settings, per-screen photos, server-reported agents with missing fields filled, and a closed placeholder garage for homes without one. |
-| `js/slideshow.js` | `mindfruit/js/slideshow.js` (+156 −28) | Per-source frame styles (polaroid / torn paper), small pictures at most 2×, safe photo dates, better portrait pairing, skips slides that fail to build, a "No photos yet" note instead of demo pictures, frees hidden images on `stop`, `frames: false` option. |
+| `js/slideshow.js` | `mindfruit/js/slideshow.js` (+156 −28) | Per-source frame styles (polaroid / torn paper), small pictures at most 2×, safe photo dates, better portrait pairing, skips slides that fail to build, a "No photos yet" note instead of demo pictures, frees hidden images on `stop`, `frames: false` option. Slide photos load as blob URLs and are revoked when the slide leaves; full size is the 1280×800 stage (1280×800 / 800×800); hidden blur-fill images are not requested. `App.releaseMemory()` drops off-screen slides. |
 | `js/views/tasks.js` | `mindfruit/js/views/tasks.js` (+15 −8) | Lanes come from `D.people` instead of a fixed list; completions and undos are saved on the server; "waiting for OK" state when approvals are on; sounds. |
 | `js/views/shopping.js` | `mindfruit/js/views/shopping.js` (+14 −4) | Every add, quantity change, check-off, revive and clear is saved on the server (clear's Undo re-adds the items); tolerates a missing store. |
 | `js/views/control.js` | `mindfruit/js/views/control.js` (+163 −295) | Rewritten: shows the Home Assistant entities enabled in admin, grouped by area, with a parent PIN for locks, garage doors and alarms. Stubs `App.setDevice`, `App.openGarageSheet` and `App.cameraSheet`, which upstream's `system.js` calls. |
@@ -73,11 +74,11 @@ how the stage is sized, and `947bfb3` reworked our board-full fit in `mindfruit/
 
 | Upstream module | Our file | What our overlay changes | Relies on |
 | --- | --- | --- | --- |
-| `js/app.js` | `mindfruit/js/app.js` | Quiet hours / night from admin settings; person colours for paper and night (`pstyle`, `avatar`); °F weather threshold; toast at top and a one-time demo tip; night ends by itself (`checkNight`, `nightBy`); our idle rules (`App.idle` set to never, thresholds in `App.idleAt`, `stay()`, `homeTab`); board-full fit; rail tap vs drag; no demo clock. | `App.isQuiet/isNight/pstyle/avatar/weatherNow/toast/setMode/resetIdle/go/start/setTime`, `App.idle`, the `second`/`minute`/`data` events, `#rail`, `#stage`, `#toasts`, `#takeover`, the demo-tip text, upstream's rail `pointerdown` calling `App.go`. |
+| `js/app.js` | `mindfruit/js/app.js` | Quiet hours / night from admin settings; quiet hours also take over from ambient after 30 s idle; person colours for paper and night (`pstyle`, `avatar`); °F weather threshold; toast at top and a one-time demo tip; night ends by itself (`checkNight`, `nightBy`); our idle rules (`App.idle` set to never, thresholds in `App.idleAt`, `stay()`, `homeTab`); board-full fit; rail tap vs drag; no demo clock. | `App.isQuiet/isNight/pstyle/avatar/weatherNow/toast/setMode/resetIdle/go/start/setTime`, `App.idle`, the `second`/`minute`/`data` events, `#rail`, `#stage`, `#toasts`, `#takeover`, the demo-tip text, upstream's rail `pointerdown` calling `App.go`. |
 | `js/system.js` | `mindfruit/js/system.js` | `App.img` returns only local `/photos/…` paths; the demo doorbell without its remote (picsum) picture; demo "Idle: fast" drives `App.idleAt`. | `App.img`, `App.doorbell`, `App.openDemo`, `App.closeTakeover`, `#demo [data-fastidle]`, `#takeover`. It copies upstream's private `takeover()`. |
 | `js/views/home.js` | `mindfruit/js/views/home.js` | The Today photo tile stays plain (`frames: false`), and its caption is cleared when there are no photos. | Wraps the `App.Slideshow` constructor and checks `el.classList.contains('h-photo-stage')`; `.h-photo-cap`. |
 | `js/views/calendar.js` | `mindfruit/js/views/calendar.js` | New event sheet: "Everyone" works for any number of people, no one picked means everyone, the event is saved on the server (`local-events`) and deleted on Undo. | Wraps `App.sheet` and detects the sheet by `data-save` and `data-who="all"` in its HTML; wraps `App.toast` once to catch the "Added …" toast with Undo. |
-| `js/views/photos.js` | `mindfruit/js/views/photos.js` | Removes the Polaroid mode button; mode pill and Previous / Favourite / Next fade after 4 s (`.is-calm`). | Wraps `App.views.photos` `show`/`resume`/`hide`; `[data-layout="polaroid"]`, `.photos`. |
+| `js/views/photos.js` | `mindfruit/js/views/photos.js` | Removes the Polaroid mode button; mode pill and Previous / Favourite / Next fade after 4 s (`.is-calm`). | Wraps `App.views.photos` `show`/`resume`/`hide`; `[data-layout="polaroid"]`, `.photos`. Upstream `js/views/photos.js` also starts the slideshow only when `App.current === 'photos'`, so hidden prebuild does not decode photos. |
 | `js/views/agents.js` | `mindfruit/js/views/agents.js` | "No agents connected yet" instead of an all-zero summary when the server reports no agents. | Wraps `App.views.agents.show`; `.ag-grid`. |
 
 ### 3. Implicit touchpoints
@@ -114,6 +115,16 @@ These don't show up as changes to upstream files, so `touchpoints.sh`'s first ta
   override, recheck. In the current build (`dashboard/dist/assets/*.css`) our rules all come after upstream's.
   Upstream stylesheets we override: `css/base.css` (stage rows, rail scroll, view scrolling, toast at top, night
   filter off, kid-lock) and `css/views/{tasks,photos,control,agents}.css`.
+- **Kiosk APK is separate from the site.** `git pull` and `npm run build` do not update the installed app.
+  After any change under `dashboard/kiosk/`, rebuild `dashboard/kiosk/build/homehq.apk` and `adb install -r`.
+  Keep the same signing keystore (`~/.android/debug.keystore`) or the update will not install over the current app.
+  Fork memory handling in `Kiosk.java`, which a site-only deploy will miss:
+  - `66660e2`: on `TRIM_MEMORY_RUNNING_LOW` or worse, and on `onLowMemory`, call `App.releaseMemory()` and
+    `web.clearCache(false)`. On critical trim / `onLowMemory`, reload the dashboard at most every 15 min, and not
+    in the first 15 min after start. `TRIM_MEMORY_UI_HIDDEN` is not treated as critical.
+  - `43b7802`: the same `releaseMemory` + RAM cache clear also runs every 30 min, logged as trim level `cache`.
+    Overnight the process can grow while Android still reports plenty of free RAM, so trim never fires.
+  The frame has not been confirmed to have either of those APKs installed.
 - **Kiosk lifecycle callbacks.** `Kiosk.install` registers activity lifecycle callbacks, component callbacks
   (`onTrimMemory` / `onLowMemory`) and, once started, its own `WebChromeClient`. It assumes
   `MainActivity` has set its `WebView` as the content view, so its first child is that `WebView` (`findViewById(android.R.id.content).getChildAt(0)`);
