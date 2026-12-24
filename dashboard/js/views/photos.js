@@ -49,7 +49,9 @@
           }
         });
       }
-      V.show.start();
+      // Hidden prebuild (app.js) calls show then hide. Starting the slideshow there would decode
+      // full-size photos while ambient is already showing them.
+      if (App.current === 'photos') V.show.start();
     },
     resume: function () { V.show.start(); },
     hide: function () { if (V.show) V.show.stop(); }

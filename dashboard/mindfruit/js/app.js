@@ -119,8 +119,11 @@
   App.on('second', function () {
     idleSec++;
     var blocked = $('#takeover').classList.contains('is-open');
-    if (App.mode !== 'day' || blocked) return;
+    if (blocked) return;
     var cur = App.views[App.current], home = App.homeTab || 'home';
+    // Quiet hours also take over from ambient: otherwise the photo slideshow keeps running all night.
+    if (App.mode === 'ambient' && idleSec >= 30 && App.isQuiet()) { App.closeSheet(); App.go(home); App.setMode('night'); App.nightBy = 'quiet'; return; }
+    if (App.mode !== 'day') return;
     if (cur && cur.stay && cur.stay()) return;
     if (idleSec >= 30 && App.isQuiet()) { App.closeSheet(); App.go(home); App.setMode('night'); App.nightBy = 'quiet'; return; }
     if (idleSec === App.idleAt.home && App.current !== home) { App.closeSheet(); App.go(home); }

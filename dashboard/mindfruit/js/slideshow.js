@@ -6,10 +6,8 @@
   function src(p, big) {
     var w, h;
     if (big === 'blur') { w = 64; h = p.o === 'p' ? 96 : 40; }
-    else {
-      w = p.o === 'p' ? 800 : 1600; h = p.o === 'p' ? 1200 : 1000;
-      if (!big) { w = Math.round(w / 2); h = Math.round(h / 2); }
-    }
+    else if (!big) { w = p.o === 'p' ? 400 : 800; h = p.o === 'p' ? 600 : 500; } // Today tile
+    else { w = p.o === 'p' ? 800 : 1280; h = 800; } // 1280×800 stage
     return App.img(p.seed, w, h);
   }
   App.photoSrc = src;
@@ -21,11 +19,34 @@
     if (!root || !root.querySelectorAll) return;
     var imgs = root.querySelectorAll('img');
     for (var i = 0; i < imgs.length; i++) {
+      imgs[i]._dead = true;
       imgs[i].onload = null;
       imgs[i].onerror = null;
+      if (imgs[i]._blob) { URL.revokeObjectURL(imgs[i]._blob); imgs[i]._blob = null; }
       imgs[i].removeAttribute('src');
       imgs[i].src = BLANK;
     }
+  }
+  // Load through a blob URL so releasing the slide can drop the decoded photo. A plain /photos URL can stay in
+  // the WebView memory cache after the <img> is gone.
+  function loadImg(im) {
+    var url = im.getAttribute('data-src');
+    if (!url) return;
+    fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.blob();
+    }).then(function (b) {
+      if (im._dead) return;
+      var u = URL.createObjectURL(b);
+      im._blob = u;
+      im.src = u;
+    }).catch(function () {
+      if (!im._dead) im.src = url;
+    });
+  }
+  function hydrate(root) {
+    var imgs = root.querySelectorAll('img[data-src]');
+    for (var i = 0; i < imgs.length; i++) loadImg(imgs[i]);
   }
   function dropNode(node) {
     releaseImgs(node);
@@ -70,7 +91,7 @@
   function kb(p, still, big) {
     var dx = (Math.random() > 0.5 ? 1 : -1) * (1 + Math.random() * 2.5) + '%';
     var dy = (Math.random() > 0.5 ? 1 : -1) * (0.5 + Math.random() * 1.5) + '%';
-    return '<div class="kb' + (still ? ' kb--still' : '') + '" style="--dx:' + dx + ';--dy:' + dy + '"><img src="' + src(p, big) + '" alt=""></div>';
+    return '<div class="kb' + (still ? ' kb--still' : '') + '" style="--dx:' + dx + ';--dy:' + dy + '"><img data-src="' + src(p, big) + '" alt=""></div>';
   }
 
   // Size a framed slide's photo so the whole mat (polaroid caption strip / torn bottom edge included) fits the slide
@@ -106,7 +127,7 @@
     cover: function (ps, o) {
       var p = ps[0];
       if (p.o === 'p') {
-        return '<div class="slide slide--fit"><img class="blurfill" src="' + src(p, 'blur') + '" alt=""><img class="fitimg" src="' + src(p, bigOf(o)) + '" alt="">' + (o.captions ? caption(ps) : '') + '</div>';
+        return '<div class="slide slide--fit"><img class="fitimg" data-src="' + src(p, bigOf(o)) + '" alt="">' + (o.captions ? caption(ps) : '') + '</div>';
       }
       return '<div class="slide slide--cover">' + kb(p, false, bigOf(o)) + (o.captions ? caption(ps) : '') + '</div>';
     },
@@ -120,8 +141,8 @@
     },
     polaroid: function (ps, o) {
       var p = ps[0], m = App.photoMeta(p), rot = (Math.random() * 5 - 2.5).toFixed(1);
-      return '<div class="slide slide--polaroid"><img class="blurfill" src="' + src(p, 'blur') + '" alt="">' +
-        '<figure class="polaroid polaroid--' + p.o + '" style="transform:rotate(' + rot + 'deg)"><div class="polaroid-img"><img src="' + src(p, bigOf(o)) + '" alt=""></div>' +
+      return '<div class="slide slide--polaroid">' +
+        '<figure class="polaroid polaroid--' + p.o + '" style="transform:rotate(' + rot + 'deg)"><div class="polaroid-img"><img data-src="' + src(p, bigOf(o)) + '" alt=""></div>' +
         '<figcaption class="serif"><i>' + App.esc(join([m.place, m.monthYear], ', ')) + '</i></figcaption></figure></div>';
     },
     // One photo in its source's frame style (admin Photos › Frame styles): 'polaroid' or 'torn' paper mat.
@@ -132,7 +153,7 @@
       var cap = torn ? (o.captions && label) : label; // polaroids always carry their name; torn mats only where captions show
       var tilt = (Math.random() > 0.5 ? 1 : -1) * (torn ? 1 : 1.5);
       return '<div class="slide slide--framed"><div class="fr fr--' + (torn ? 'torn' : 'polaroid') + ' fr--' + p.o + (torn ? ' fr--t' + (1 + Math.floor(Math.random() * 3)) : '') + (cap ? ' fr--cap' : '') + '"' +
-        ' style="transform:rotate(' + tilt + 'deg)' + (torn ? ';--mat:' + App.esc(p.mat || '#F7CF4D') : '') + '"><img src="' + src(p, bigOf(o)) + '" alt="">' +
+        ' style="transform:rotate(' + tilt + 'deg)' + (torn ? ';--mat:' + App.esc(p.mat || '#F7CF4D') : '') + '"><img data-src="' + src(p, bigOf(o)) + '" alt="">' +
         (cap ? '<div class="fr-cap">' + App.esc(cap) + '</div>' : '') + '</div></div>';
     }
   };
@@ -246,14 +267,14 @@
     // Fallback look if images can't load (offline)
     Array.prototype.forEach.call(node.querySelectorAll('img'), function (im) {
       im.addEventListener('error', function () { im.classList.add('is-broken'); });
-      if (im.complete) setTimeout(function () { capUp(im); }); else im.addEventListener('load', function () { capUp(im); });
+      if (im.getAttribute('src') && im.complete) setTimeout(function () { capUp(im); }); else im.addEventListener('load', function () { capUp(im); });
     });
     var old = Array.prototype.slice.call(this.el.children);
     this.el.appendChild(node);
     if (slide.layout === 'framed') {
       var fim = node.querySelector('.fr img'), fit = function () { fitFrame(node, slide.photos[0]); };
       fit(); // orientation guess first, the real aspect once the photo has loaded
-      if (fim && !fim.complete) { fim.addEventListener('load', fit); fim.addEventListener('error', fit); }
+      if (fim && !(fim.getAttribute('src') && fim.complete)) { fim.addEventListener('load', fit); fim.addEventListener('error', fit); }
     }
     var first = node.querySelector('img:not(.blurfill)');
     var shown = false;
@@ -263,8 +284,10 @@
       node.style.opacity = '';
       old.forEach(dropNode);
     }
-    if (first && !first.complete) { first.addEventListener('load', show); first.addEventListener('error', show); setTimeout(show, 2500); }
+    // data-src images are not complete until hydrate() assigns the blob URL
+    if (first && !(first.getAttribute('src') && first.complete)) { first.addEventListener('load', show); first.addEventListener('error', show); setTimeout(show, 2500); }
     else show();
+    hydrate(node);
     if (this.o.onChange) this.o.onChange(slide);
   };
 

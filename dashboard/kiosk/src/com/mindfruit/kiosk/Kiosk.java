@@ -52,12 +52,15 @@ import java.net.URL;
  * - Frame log (FrameLog): app start, crashes, lifecycle states, memory trim and snapshots go to /api/frame-log.
  * - Low memory: ask the page to drop off-screen photos, clear the WebView RAM cache, and on a critical trim
  *   reload the dashboard at most once every 15 min (a controlled reload beats an OOM kill to Settings).
+ *   The same cache clear also runs every 30 min: overnight the process can grow while the system still
+ *   reports plenty of free RAM, so trim never fires.
  */
 public final class Kiosk {
   static final String TAG = "HomeHQ";
   static final String DEFAULT_URL = "http://192.168.7.237:5173/";
   static final long PIN_REFRESH_MS = 5 * 60 * 1000;
   static final long MEM_MS = 5 * 60 * 1000;
+  static final long CACHE_MS = 30 * 60 * 1000;
   static final long RELOAD_COOLDOWN_MS = 15 * 60 * 1000;
   static final int TRIM_RUNNING_LOW = 10, TRIM_RUNNING_CRITICAL = 15, TRIM_COMPLETE = 80;
 
@@ -99,6 +102,7 @@ public final class Kiosk {
     lastReload = SystemClock.elapsedRealtime(); // no critical-memory reload in the first 15 min after start
     log.appStart(); // also sends what the last run left queued (its crash, offline events)
     handler.postDelayed(memTick, 60 * 1000);
+    handler.postDelayed(cacheTick, CACHE_MS);
     handler.post(refreshPin); // fetch now (cached id/URL), then every 5 min
     a.getApplication().registerActivityLifecycleCallbacks(lifecycle);
     a.registerComponentCallbacks(memory);
@@ -120,6 +124,17 @@ public final class Kiosk {
       log.mem();
       handler.removeCallbacks(this);
       handler.postDelayed(this, MEM_MS);
+    }
+  };
+
+  /** Drop leftover decoded photos even when Android has not asked the app to trim. */
+  private final Runnable cacheTick = new Runnable() {
+    @Override
+    public void run() {
+      log.trim("cache");
+      freeWebMemory(false);
+      handler.removeCallbacks(this);
+      handler.postDelayed(this, CACHE_MS);
     }
   };
 
